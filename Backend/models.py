@@ -1,18 +1,28 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Date, Integer, String, ForeignKey, Text
 from sqlalchemy.orm import relationship
 
 from database import Base
 
+
+# =========================
+# SCHOOLS
+# =========================
 
 class School(Base):
     __tablename__ = "schools"
 
     id = Column(Integer, primary_key=True, index=True)
 
-    # UUID from the Ministry API
-    school_id = Column(String, unique=True, index=True)
+    school_id = Column(
+        String,
+        unique=True,
+        index=True
+    )
 
-    name = Column(String, index=True)
+    name = Column(
+        String,
+        index=True
+    )
 
     region = Column(String)
     county = Column(String)
@@ -39,6 +49,10 @@ class School(Base):
     )
 
 
+# =========================
+# SUBJECT COMBINATIONS
+# =========================
+
 class SubjectCombination(Base):
     __tablename__ = "subject_combinations"
 
@@ -49,8 +63,9 @@ class SubjectCombination(Base):
         ForeignKey("schools.school_id")
     )
 
-    pathway = Column(String)          # STEM
-    track = Column(String)            # PURE SCIENCES / APPLIED SCIENCES / etc.
+    pathway = Column(String)
+
+    track = Column(String)
 
     combination_code = Column(String)
 
@@ -59,4 +74,94 @@ class SubjectCombination(Base):
     school = relationship(
         "School",
         back_populates="combinations"
+    )
+
+
+# =========================
+# CAREERS
+# =========================
+
+class Career(Base):
+    __tablename__ = "careers"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    name = Column(
+        String,
+        nullable=False,
+        unique=True,
+        index=True
+    )
+
+    category = Column(
+        String,
+        nullable=False,
+        index=True
+    )
+
+    pathway = Column(
+        String,
+        index=True
+    )
+
+    track = Column(
+        String,
+        index=True
+    )
+
+    # Stored as JSON text for now
+    # Example:
+    # ["nursing", "registered nurse"]
+    aliases = Column(Text)
+
+    description = Column(Text)
+
+    education_level = Column(String)
+
+    work_environment = Column(String)
+
+    fun_fact = Column(Text)
+
+    source_url = Column(String)
+
+    last_verified = Column(Date)
+
+    skills = relationship(
+        "CareerSkill",
+        back_populates="career",
+        cascade="all, delete"
+    )
+
+
+# =========================
+# CAREER SKILLS
+# =========================
+
+class CareerSkill(Base):
+    __tablename__ = "career_skills"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True
+    )
+
+    career_id = Column(
+        Integer,
+        ForeignKey("careers.id"),
+        nullable=False
+    )
+
+    skill = Column(
+        String,
+        nullable=False
+    )
+
+    career = relationship(
+        "Career",
+        back_populates="skills"
     )

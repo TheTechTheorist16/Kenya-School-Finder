@@ -1,6 +1,6 @@
 import SchoolCard from "./SchoolCard";
 import SchoolCardSkeleton from "./SchoolCardSkeleton";
-
+import "./Results.css";
 function Results({ schools, loading }) {
 
     return (

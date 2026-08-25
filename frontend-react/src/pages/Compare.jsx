@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearch } from "../context/SearchContext";
 import api from "../services/api";
+import "./Compare.css";
 
 function Compare() {
 
@@ -385,4 +386,6 @@ function Compare() {
 
 }
 
-export default Compare;
+export default Compare; 
+
+// ok so this is the compare page, just improve it if you would like //

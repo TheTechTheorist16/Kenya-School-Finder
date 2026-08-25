@@ -1,3 +1,4 @@
+import "./Hero.css";
 import { AiOutlineLoading3Quarters } from "react-icons/ai";
 function Hero({
     searchTerm,

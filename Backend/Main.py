@@ -7,6 +7,7 @@ from routers.statistics import router as statistics_router
 from routers.search import router as search_router
 from routers.tracks import router as tracks_router
 from routers.subject_combinations import router as combinations_router
+from routers.careers import router as careers_router
 from fastapi.middleware.cors import CORSMiddleware
 app = FastAPI(
     title="Kenya School Finder API",
@@ -48,6 +49,7 @@ app.include_router(search_router)
 app.include_router(tracks_router)
 app.include_router(combinations_router)
 app.include_router(pathways_router)
+app.include_router(careers_router)
 
 # -------------------------------
 # Home

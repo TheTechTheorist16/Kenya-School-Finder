@@ -9,7 +9,7 @@ import SchoolDetails from "./pages/SchoolDetails";
 import NotFound from "./pages/NotFound";
 import Compare from "./pages/Compare";
 import Footer from "./components/Footer";
-
+import "./App.css";
 function App() {
 
     return (
