@@ -1,178 +1,378 @@
-from typing import List, Tuple
-
 from fastapi import APIRouter
-from sqlalchemy import Row
 
 from database import SessionLocal
-from models import School, SubjectCombination
+from models import (
+    School,
+    SubjectCombination,
+    SchoolCombination
+)
+
 
 router = APIRouter()
 
 
-# -------------------------------
-# Counties
-# -------------------------------
+# ============================================================
+# COUNTIES
+# ============================================================
 
 @router.get("/counties")
 def get_counties():
 
     db = SessionLocal()
 
-    counties = (
-        db.query(School.county)
-        .distinct()
-        .order_by(School.county)
-        .all()
-    )
+    try:
 
-    db.close()
+        counties = (
+            db.query(School.county)
+            .filter(
+                School.county.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                School.county
+            )
+            .all()
+        )
 
-    return [county[0] for county in counties if county[0]]
+        return [
+            county[0]
+            for county in counties
+            if county[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Regions
-# -------------------------------
+# ============================================================
+# REGIONS
+# ============================================================
 
 @router.get("/regions")
 def get_regions():
 
     db = SessionLocal()
 
-    regions = (
-        db.query(School.region)
-        .distinct()
-        .order_by(School.region)
-        .all()
-    )
+    try:
 
-    db.close()
+        regions = (
+            db.query(School.region)
+            .filter(
+                School.region.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                School.region
+            )
+            .all()
+        )
 
-    return [region[0] for region in regions if region[0]]
+        return [
+            region[0]
+            for region in regions
+            if region[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Clusters
-# -------------------------------
+# ============================================================
+# CLUSTERS
+# ============================================================
 
 @router.get("/clusters")
 def get_clusters():
 
     db = SessionLocal()
 
-    clusters = (
-        db.query(School.cluster)
-        .distinct()
-        .order_by(School.cluster)
-        .all()
-    )
+    try:
 
-    db.close()
+        clusters = (
+            db.query(
+                SchoolCombination.cluster
+            )
+            .filter(
+                SchoolCombination.cluster.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                SchoolCombination.cluster
+            )
+            .all()
+        )
 
-    return [cluster[0] for cluster in clusters if cluster[0]]
+        return [
+            cluster[0]
+            for cluster in clusters
+            if cluster[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Sub Counties
-# -------------------------------
+# ============================================================
+# SUB COUNTIES
+# ============================================================
 
 @router.get("/sub-counties")
-def get_sub_counties(county: str):
+def get_sub_counties(
+    county: str
+):
 
     db = SessionLocal()
 
-    sub_counties = (
-        db.query(School.sub_county)
-        .filter(School.county == county)
-        .distinct()
-        .order_by(School.sub_county)
-        .all()
-    )
+    try:
 
-    db.close()
+        sub_counties = (
+            db.query(
+                School.sub_county
+            )
+            .filter(
+                School.county == county
+            )
+            .filter(
+                School.sub_county.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                School.sub_county
+            )
+            .all()
+        )
 
-    return [sub[0] for sub in sub_counties if sub[0]]
+        return [
+            sub[0]
+            for sub in sub_counties
+            if sub[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Genders
-# -------------------------------
+# ============================================================
+# GENDERS
+# ============================================================
 
 @router.get("/genders")
 def get_genders():
 
     db = SessionLocal()
 
-    genders = (
-        db.query(School.gender)
-        .distinct()
-        .order_by(School.gender)
-        .all()
-    )
+    try:
 
-    db.close()
+        genders = (
+            db.query(
+                SchoolCombination.gender
+            )
+            .filter(
+                SchoolCombination.gender.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                SchoolCombination.gender
+            )
+            .all()
+        )
 
-    return [gender[0] for gender in genders if gender[0]]
+        return [
+            gender[0]
+            for gender in genders
+            if gender[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Accommodation
-# -------------------------------
+# ============================================================
+# ACCOMMODATION
+# ============================================================
 
 @router.get("/accommodations")
 def get_accommodations():
 
     db = SessionLocal()
 
-    accommodations: List[Row[Tuple[str]]] = (
-        db.query(School.accommodation)
-        .distinct()
-        .order_by(School.accommodation)
-        .all()
-    )
+    try:
 
-    db.close()
+        accommodations = (
+            db.query(
+                SchoolCombination.accommodation
+            )
+            .filter(
+                SchoolCombination.accommodation.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                SchoolCombination.accommodation
+            )
+            .all()
+        )
 
-    return [item[0] for item in accommodations if item[0]]
+        return [
+            item[0]
+            for item in accommodations
+            if item[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Institution Types
-# -------------------------------
+# ============================================================
+# INSTITUTION TYPES
+# ============================================================
 
 @router.get("/institution-types")
 def get_institution_types():
 
     db = SessionLocal()
 
-    institution_types = (
-        db.query(School.institution_type)
-        .distinct()
-        .order_by(School.institution_type)
-        .all()
-    )
+    try:
 
-    db.close()
+        institution_types = (
+            db.query(
+                School.institution_type
+            )
+            .filter(
+                School.institution_type.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                School.institution_type
+            )
+            .all()
+        )
 
-    return [item[0] for item in institution_types if item[0]]
+        return [
+            item[0]
+            for item in institution_types
+            if item[0]
+        ]
+
+    finally:
+
+        db.close()
 
 
-# -------------------------------
-# Pathways
-# -------------------------------
+# ============================================================
+# CATEGORIES
+# ============================================================
+
+@router.get("/categories")
+def get_categories():
+
+    db = SessionLocal()
+
+    try:
+
+        categories = (
+            db.query(
+                SchoolCombination.category
+            )
+            .filter(
+                SchoolCombination.category.isnot(None)
+            )
+            .distinct()
+            .order_by(
+                SchoolCombination.category
+            )
+            .all()
+        )
+
+        return [
+            item[0]
+            for item in categories
+            if item[0]
+        ]
+
+    finally:
+
+        db.close()
+
+
+# ============================================================
+# PATHWAYS
+# ============================================================
 
 @router.get("/pathways")
 def get_pathways():
 
     db = SessionLocal()
 
-    pathways = (
-        db.query(SubjectCombination.pathway)
-        .distinct()
-        .order_by(SubjectCombination.pathway)
-        .all()
-    )
+    try:
 
-    db.close()
+        pathways = (
+            db.query(
+                SubjectCombination.pathway
+            )
+            .filter(
+                SubjectCombination.pathway.isnot(None)
+            )
+            .filter(
+                SubjectCombination.pathway != ""
+            )
+            .distinct()
+            .order_by(
+                SubjectCombination.pathway
+            )
+            .all()
+        )
 
-    return [pathway[0] for pathway in pathways if pathway[0]]
+        return [
+            pathway[0]
+            for pathway in pathways
+            if pathway[0]
+        ]
+
+    finally:
+
+        db.close()
+
+
+# ============================================================
+# TRACKS
+# ============================================================
+
+@router.get("/filter-tracks")
+def get_filter_tracks():
+
+    db = SessionLocal()
+
+    try:
+
+        tracks = (
+            db.query(
+                SubjectCombination.track
+            )
+            .filter(
+                SubjectCombination.track.isnot(None)
+            )
+            .filter(
+                SubjectCombination.track != ""
+            )
+            .distinct()
+            .order_by(
+                SubjectCombination.track
+            )
+            .all()
+        )
+
+        return [
+            track[0]
+            for track in tracks
+            if track[0]
+        ]
+
+    finally:
+
+        db.close()

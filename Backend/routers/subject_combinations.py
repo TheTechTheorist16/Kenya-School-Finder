@@ -5,21 +5,36 @@ from models import SubjectCombination
 router = APIRouter()
 
 
+# ============================================================
+# GET SUBJECT COMBINATIONS
+# ============================================================
+
 @router.get("/subject-combinations")
-def get_subject_combinations(track: str, combination_code: str = None):
+def get_subject_combinations(
+    track: str,
+    combination_code: str = None
+):
 
     db = SessionLocal()
 
     try:
 
-        combinations = (
+        query = (
             db.query(SubjectCombination)
             .filter(
                 SubjectCombination.track == track
             )
-            .group_by(
+        )
+
+        if combination_code:
+
+            query = query.filter(
                 SubjectCombination.combination_code
+                == combination_code
             )
+
+        combinations = (
+            query
             .order_by(
                 SubjectCombination.combination_code
             )
@@ -31,15 +46,20 @@ def get_subject_combinations(track: str, combination_code: str = None):
                 "code": combo.combination_code,
                 "name": combo.combination_name,
                 "pathway": combo.pathway,
-                "track": combo.track
+                "track": combo.track,
+                "government_id": combo.government_id
             }
             for combo in combinations
         ]
 
     finally:
+
         db.close()
 
 
+# ============================================================
+# DEBUG TRACKS
+# ============================================================
 
 @router.get("/debug-tracks")
 def debug_tracks():
@@ -52,7 +72,13 @@ def debug_tracks():
             db.query(
                 SubjectCombination.track
             )
+            .filter(
+                SubjectCombination.track.isnot(None)
+            )
             .distinct()
+            .order_by(
+                SubjectCombination.track
+            )
             .all()
         )
 
@@ -62,9 +88,13 @@ def debug_tracks():
         ]
 
     finally:
+
         db.close()
 
 
+# ============================================================
+# DEBUG COUNT
+# ============================================================
 
 @router.get("/debug-count")
 def debug_count():
@@ -74,13 +104,18 @@ def debug_count():
     try:
 
         total = (
-            db.query(SubjectCombination)
+            db.query(
+                SubjectCombination
+            )
             .count()
         )
 
-        unique = (
+        unique_codes = (
             db.query(
                 SubjectCombination.combination_code
+            )
+            .filter(
+                SubjectCombination.combination_code.isnot(None)
             )
             .distinct()
             .count()
@@ -88,13 +123,17 @@ def debug_count():
 
         return {
             "total_rows": total,
-            "unique_codes": unique
+            "unique_codes": unique_codes
         }
 
     finally:
+
         db.close()
 
 
+# ============================================================
+# DEBUG ALL COMBINATIONS
+# ============================================================
 
 @router.get("/debug-all-combinations")
 def debug_all_combinations():
@@ -103,12 +142,12 @@ def debug_all_combinations():
 
     try:
 
-        combos = (
+        combinations = (
             db.query(
-                SubjectCombination.combination_code,
-                SubjectCombination.combination_name,
-                SubjectCombination.pathway,
-                SubjectCombination.track
+                SubjectCombination
+            )
+            .order_by(
+                SubjectCombination.combination_code
             )
             .limit(500)
             .all()
@@ -119,10 +158,12 @@ def debug_all_combinations():
                 "code": combo.combination_code,
                 "name": combo.combination_name,
                 "pathway": combo.pathway,
-                "track": combo.track
+                "track": combo.track,
+                "government_id": combo.government_id
             }
-            for combo in combos
+            for combo in combinations
         ]
 
     finally:
+
         db.close()

@@ -1,0 +1,2928 @@
+[
+  {
+    "government_id": "08f59053-c659-4b37-a988-b0dfa26251ba",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Biology,Building & Construction,Chemistry",
+    "combination_code": "ST1044"
+  },
+  {
+    "government_id": "0cecfbd4-be11-4b36-afbf-9461b3f4f2c0",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Agriculture,Biology,Chemistry",
+    "combination_code": "ST1042"
+  },
+  {
+    "government_id": "304b2568-3801-4918-8796-18b6018c0f7c",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Aviation,Biology,Chemistry",
+    "combination_code": "ST1043"
+  },
+  {
+    "government_id": "9e4f2bea-a528-4916-ad72-2ddd3f062580",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Biology,Business Studies,Chemistry",
+    "combination_code": "ST1045"
+  },
+  {
+    "government_id": "ba791ca4-c663-4144-bb68-b3a8d1fd3604",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Biology,Chemistry,Computer Studies",
+    "combination_code": "ST1046"
+  },
+  {
+    "government_id": "cd41853d-45a1-4274-b6bf-5ccff544b080",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Biology,Chemistry,Physics",
+    "combination_code": "ST1048"
+  },
+  {
+    "government_id": "019ff65f-4a40-7a51-915b-cff96e0b3209",
+    "pathway": "STEM",
+    "track": "PURE SCIENCES",
+    "combination_name": "Chemistry,Physics,Wood Work",
+    "combination_code": "ST1049"
+  },
+  {
+    "government_id": "01f2264d-bb70-4342-8fe3-20455f3d1dab",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Physics",
+    "combination_code": "ST2007"
+  },
+  {
+    "government_id": "025813a9-2197-4438-bf65-f1d3554b9c3c",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Building & Construction,Business Studies",
+    "combination_code": "ST2045"
+  },
+  {
+    "government_id": "0511242b-ada4-42a0-a35c-237f1e2d35e9",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Aviation,Geography",
+    "combination_code": "ST2070"
+  },
+  {
+    "government_id": "08cc411d-bb7c-46ac-bb73-581f94b1f311",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Physics",
+    "combination_code": "ST2067"
+  },
+  {
+    "government_id": "09bebee6-5054-4725-a5db-a145a4d32649",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Geography,Physics",
+    "combination_code": "ST2075"
+  },
+  {
+    "government_id": "0a1c85c9-518c-4b7e-bfbc-0612ecb482fc",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Home Science,Wood Work",
+    "combination_code": "ST2019"
+  },
+  {
+    "government_id": "0ac902da-657b-435e-a20c-5de9678cb18a",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Electricity",
+    "combination_code": "ST2048"
+  },
+  {
+    "government_id": "11571ed6-c672-40e8-902a-262936d69fb4",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,General Science",
+    "combination_code": "ST2049"
+  },
+  {
+    "government_id": "1685fb8b-16ee-432b-8e18-1455c5be35c9",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Building & Construction,Computer Studies",
+    "combination_code": "ST2058"
+  },
+  {
+    "government_id": "1769cfe0-3893-4412-adb9-3f00884dd620",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Biology,Business Studies,Computer Studies",
+    "combination_code": "ST2097"
+  },
+  {
+    "government_id": "28532a39-3017-4192-bdb4-440cd29c865a",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Aviation,Computer Studies",
+    "combination_code": "ST2056"
+  },
+  {
+    "government_id": "29d47df5-2fa5-4e99-90ca-210b82c074c6",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Aviation,Business Studies,Computer Studies",
+    "combination_code": "ST2096"
+  },
+  {
+    "government_id": "29e0c5d5-108b-4ff3-ac86-750b04ce0f8c",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Chemistry,Computer Studies",
+    "combination_code": "ST2059"
+  },
+  {
+    "government_id": "2ea540c3-ea12-49cf-89f8-92c5fbe34326",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Aviation,Computer Studies,Home Science",
+    "combination_code": "ST2020"
+  },
+  {
+    "government_id": "3088a952-7909-453a-b2fd-12f2bebd5652",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Home Science,Metal Work",
+    "combination_code": "ST2092"
+  },
+  {
+    "government_id": "327a0d34-9986-4167-9e03-a52aca627495",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Geography,Metal Work",
+    "combination_code": "ST2017"
+  },
+  {
+    "government_id": "33f37ca0-efa2-4f93-b7b5-18b84a2bc388",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Building & Construction,Home Science",
+    "combination_code": "ST2083"
+  },
+  {
+    "government_id": "35da3598-fcb2-4099-9c1c-d555fe740867",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Home Science,Marine & Fisheries",
+    "combination_code": "ST2090"
+  },
+  {
+    "government_id": "37c31186-0eda-40ca-a172-c8e70d53efdc",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Chemistry,Computer Studies,Home Science",
+    "combination_code": "ST2024"
+  },
+  {
+    "government_id": "3e6f23d8-e0bb-476d-b698-4dddc784ae10",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Home Science,Wood Work",
+    "combination_code": "ST2095"
+  },
+  {
+    "government_id": "40f0dcb3-ee5b-4e8f-add2-ee75552aa7d3",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Electricity",
+    "combination_code": "ST2060"
+  },
+  {
+    "government_id": "421346ee-d416-43f3-a776-44600b7f317c",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Wood Work",
+    "combination_code": "ST2009"
+  },
+  {
+    "government_id": "42460606-5648-440d-aa96-ba7935ecce0e",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Computer Studies",
+    "combination_code": "ST2047"
+  },
+  {
+    "government_id": "42bf5a34-36b4-4180-a7e7-f2695d523191",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Building & Construction,Business Studies,Computer Studies",
+    "combination_code": "ST2098"
+  },
+  {
+    "government_id": "431fdac3-ca00-47a5-811b-2a3d239a08ff",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Aviation,Business Studies",
+    "combination_code": "ST2043"
+  },
+  {
+    "government_id": "483e8be8-87ff-4583-bed5-aff58d7a9cbe",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Home Science,Marine & Fisheries",
+    "combination_code": "ST2028"
+  },
+  {
+    "government_id": "504eafb2-ae3c-4cc6-9f40-7c0e42ed49f8",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Geography,Wood Work",
+    "combination_code": "ST2078"
+  },
+  {
+    "government_id": "54a43b6a-3ce2-4696-9640-6ac2a4120258",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Aviation,Computer Studies,Geography",
+    "combination_code": "ST2010"
+  },
+  {
+    "government_id": "5ba758e1-e15f-4e30-9d6e-13d52619a7e6",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Wood Work",
+    "combination_code": "ST2055"
+  },
+  {
+    "government_id": "5be1fffb-b658-4b07-b61b-4bbaa2b255da",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Electricity",
+    "combination_code": "ST2001"
+  },
+  {
+    "government_id": "5c61f79a-84df-4a5a-a064-951794e26c7a",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Electricity,Home Science",
+    "combination_code": "ST2025"
+  },
+  {
+    "government_id": "5e43b444-adf1-433a-958f-dc3cdadc2f88",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Home Science,Physics",
+    "combination_code": "ST2093"
+  },
+  {
+    "government_id": "6d199c04-804b-4a6d-bab1-d1aa96d00b56",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Wood Work",
+    "combination_code": "ST2069"
+  },
+  {
+    "government_id": "706ead00-e121-415f-a0a4-8ff35f576112",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Geography,Power Mechanics",
+    "combination_code": "ST2076"
+  },
+  {
+    "government_id": "7a08bb19-117a-4309-902c-a9c559815a67",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Physics",
+    "combination_code": "ST2053"
+  },
+  {
+    "government_id": "7a1cc1c5-f2e3-408d-a36b-613e8af0d53b",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Home Science",
+    "combination_code": "ST2063"
+  },
+  {
+    "government_id": "7c7d5d27-0c1e-4ad4-bce2-bddde60b2632",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Marine & Fisheries",
+    "combination_code": "ST2004"
+  },
+  {
+    "government_id": "7f697bf8-f6c9-46eb-a79b-cb73beba3dc0",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Home Science",
+    "combination_code": "ST2085"
+  },
+  {
+    "government_id": "81271cdd-a8d3-4480-845a-f6cbb1884cf2",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Home Science,Metal Work",
+    "combination_code": "ST2030"
+  },
+  {
+    "government_id": "832ac772-9ba0-4d29-b7d9-79bd60ee9241",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Chemistry",
+    "combination_code": "ST2046"
+  },
+  {
+    "government_id": "85b9718f-8297-4f7c-a6fc-5775d4ce37f4",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Marine & Fisheries",
+    "combination_code": "ST2051"
+  },
+  {
+    "government_id": "86123445-200f-4ed6-a376-e7a4f27a50f9",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Electricity,Home Science",
+    "combination_code": "ST2087"
+  },
+  {
+    "government_id": "870e6890-4706-4388-83f5-1592499d3107",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Geography,Marine & Fisheries",
+    "combination_code": "ST2015"
+  },
+  {
+    "government_id": "8a84ea10-32b7-4ce1-9e36-86da2ecb7ea1",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Biology,Home Science",
+    "combination_code": "ST2081"
+  },
+  {
+    "government_id": "8ae8a2e5-b9cc-4238-8c31-d69b60ce1338",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Metal Work",
+    "combination_code": "ST2066"
+  },
+  {
+    "government_id": "8ca92f32-bb6c-499f-8d6d-1a3a35ecf57e",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,General Science,Geography",
+    "combination_code": "ST2014"
+  },
+  {
+    "government_id": "90f259d1-3e97-449d-8a37-01ca5880480e",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Biology,Computer Studies,Geography",
+    "combination_code": "ST2011"
+  },
+  {
+    "government_id": "9a378c07-cdc1-4bb7-804e-09da5ebbef59",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Metal Work",
+    "combination_code": "ST2052"
+  },
+  {
+    "government_id": "9f949da3-67dc-458c-9635-dc1ddd9b3c83",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Chemistry,Home Science",
+    "combination_code": "ST2086"
+  },
+  {
+    "government_id": "a947b10e-c75b-4074-8751-34e13bb02c21",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Geography,Home Science",
+    "combination_code": "ST2089"
+  },
+  {
+    "government_id": "b2205ea1-1a84-4eb7-b217-dc5a6fc27713",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Geography,Physics",
+    "combination_code": "ST2018"
+  },
+  {
+    "government_id": "b3014244-b5a0-41aa-9f56-735949c760f9",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Marine & Fisheries",
+    "combination_code": "ST2064"
+  },
+  {
+    "government_id": "b6539881-9105-49b6-a496-b1cdeda357aa",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Biology,Geography",
+    "combination_code": "ST2071"
+  },
+  {
+    "government_id": "b70a9038-6ad5-480a-9f5a-5b6f4f4bbd84",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Building & Construction,Computer Studies,Geography",
+    "combination_code": "ST2012"
+  },
+  {
+    "government_id": "b76ed4d6-c172-4480-a593-40451219dd86",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Geography",
+    "combination_code": "ST2062"
+  },
+  {
+    "government_id": "b8fe33e5-7938-45f3-a5b1-1a154941a901",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Electricity,Geography",
+    "combination_code": "ST2080"
+  },
+  {
+    "government_id": "be73cc7c-a9c6-4510-b660-03f3dfeea402",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Home Science",
+    "combination_code": "ST2023"
+  },
+  {
+    "government_id": "bf73d1fb-93a5-4942-88c2-bb9f54155eea",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Metal Work",
+    "combination_code": "ST2006"
+  },
+  {
+    "government_id": "c03b3461-ce7b-48eb-ad3b-ddfdaf08c820",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Home Science,Power Mechanics",
+    "combination_code": "ST2094"
+  },
+  {
+    "government_id": "c4dc1183-88e8-4b3b-b587-3cec58cf38a7",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Home Science,Physics",
+    "combination_code": "ST2031"
+  },
+  {
+    "government_id": "c5f1351d-7d6e-4bd1-90fd-4d90b8cac3a0",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Chemistry,Computer Studies,Geography",
+    "combination_code": "ST2013"
+  },
+  {
+    "government_id": "c9662ccb-519a-429a-9be5-bc5bd7bad7b6",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Geography,Marine & Fisheries",
+    "combination_code": "ST2084"
+  },
+  {
+    "government_id": "ca6c510a-0be1-4271-b72f-f5f6c1fba487",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,General Science,Home Science",
+    "combination_code": "ST2088"
+  },
+  {
+    "government_id": "cc5c57eb-d686-4e21-a284-1d84f4da5104",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,General Science",
+    "combination_code": "ST2002"
+  },
+  {
+    "government_id": "d2bd846b-4fc0-4da3-bcca-3451658e199f",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Home Science,Power Mechanics",
+    "combination_code": "ST2032"
+  },
+  {
+    "government_id": "d3766c48-b1c2-42e7-80ac-5ef964bece96",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Power Mechanics",
+    "combination_code": "ST2054"
+  },
+  {
+    "government_id": "da7e8a0d-1f55-429b-b396-90ec31dc87e8",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Aviation,Home Science",
+    "combination_code": "ST2079"
+  },
+  {
+    "government_id": "dec1d3f0-8179-42f2-a931-8a22fd73bce4",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Biology,Business Studies",
+    "combination_code": "ST2044"
+  },
+  {
+    "government_id": "e0bc1458-cb21-405e-99f5-4acb33aad3db",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Computer Studies,Geography",
+    "combination_code": "ST2003"
+  },
+  {
+    "government_id": "e3178c31-9e27-4898-8aa5-263df6a8a430",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Biology,Computer Studies",
+    "combination_code": "ST2057"
+  },
+  {
+    "government_id": "e48fc364-d0cb-47eb-8d05-7de6f9714e32",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,General Science,Geography",
+    "combination_code": "ST2082"
+  },
+  {
+    "government_id": "e7ad1bab-037f-46d0-974a-f54b4170b362",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,Power Mechanics",
+    "combination_code": "ST2068"
+  },
+  {
+    "government_id": "ec5224ac-d92c-466f-be17-06bb110135c8",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Building & Construction,Geography",
+    "combination_code": "ST2074"
+  },
+  {
+    "government_id": "ece26de8-e426-436f-8dc1-8e9f6562b2f4",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Geography,Metal Work",
+    "combination_code": "ST2073"
+  },
+  {
+    "government_id": "edb0677f-e0e8-40bf-bf3f-a92e8d79e83d",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Business Studies,Geography",
+    "combination_code": "ST2050"
+  },
+  {
+    "government_id": "ee16df92-cc25-41ce-bcdc-fb866852343a",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Agriculture,Computer Studies,General Science",
+    "combination_code": "ST2061"
+  },
+  {
+    "government_id": "ee3b7174-a50f-4150-a777-b36b0499fb45",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,Geography,Home Science",
+    "combination_code": "ST2027"
+  },
+  {
+    "government_id": "ee7259fb-37be-4e41-bbce-8f59f577a6be",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Building & Construction,Computer Studies,Home Science",
+    "combination_code": "ST2022"
+  },
+  {
+    "government_id": "fa9f1f20-75e2-4c0c-8007-91a7eeb07d84",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Business Studies,Chemistry,Computer Studies",
+    "combination_code": "ST2099"
+  },
+  {
+    "government_id": "fc959040-cd45-4394-9014-3af364598c27",
+    "pathway": "STEM",
+    "track": "APPLIED SCIENCES",
+    "combination_name": "Computer Studies,General Science,Home Science",
+    "combination_code": "ST2026"
+  },
+  {
+    "government_id": "01141385-6845-45c2-9410-5fb74ae6d805",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Marine & Fisheries,Media Technology",
+    "combination_code": "ST3050"
+  },
+  {
+    "government_id": "0780d596-0ac3-45a2-b0af-6c32303f2c4a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Aviation,Geography,Physics",
+    "combination_code": "ST3121"
+  },
+  {
+    "government_id": "080d13b2-3cfe-45c0-a5b1-e1e139e06474",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,General Science,Media Technology",
+    "combination_code": "ST3074"
+  },
+  {
+    "government_id": "0b7cad27-4b8a-457f-b38c-1681955f063b",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Business Studies,Metal Work",
+    "combination_code": "ST3084"
+  },
+  {
+    "government_id": "0d236372-6293-49cb-8d0e-1debc5ce8248",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Metal Work,Physics",
+    "combination_code": "ST3105"
+  },
+  {
+    "government_id": "1146fb85-9394-4c94-aec4-d878331efde4",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Geography,Power Mechanics",
+    "combination_code": "ST3013"
+  },
+  {
+    "government_id": "12aebd39-5c40-43bf-9d2a-2642bd455e58",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,General Science,Home Science",
+    "combination_code": "ST3008"
+  },
+  {
+    "government_id": "18c91180-655f-4ada-978a-fabbefed2f1b",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Marine & Fisheries,Power Mechanics",
+    "combination_code": "ST3118"
+  },
+  {
+    "government_id": "1b7c5999-d7c8-461c-9c72-6fd4d69ad2c0",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Chemistry,Geography,Power Mechanics",
+    "combination_code": "ST3015"
+  },
+  {
+    "government_id": "1d7ee5c3-f25f-4c82-bb6a-b751e034f99f",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Geography,Media Technology",
+    "combination_code": "ST3068"
+  },
+  {
+    "government_id": "217c8a3e-b2c3-41ce-8b6f-0e908991d641",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Business Studies,Media Technology",
+    "combination_code": "ST3065"
+  },
+  {
+    "government_id": "22d7853b-c964-44e1-94b6-7a5f395cf250",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Marine & Fisheries,Metal Work",
+    "combination_code": "ST3089"
+  },
+  {
+    "government_id": "28240eeb-8841-47a0-aabb-6b804c423a88",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Aviation,Geography,Media Technology",
+    "combination_code": "ST3120"
+  },
+  {
+    "government_id": "28ee6a48-a406-47f5-a09a-c95a7b607c76",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Media Technology,Metal Work",
+    "combination_code": "ST3091"
+  },
+  {
+    "government_id": "2d1194ea-4303-400d-aed7-35175f113b91",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Media Technology,Power Mechanics",
+    "combination_code": "ST3011"
+  },
+  {
+    "government_id": "2d3b25e4-200e-4592-9805-32eac41d8f3e",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,General Science,Marine & Fisheries",
+    "combination_code": "ST3044"
+  },
+  {
+    "government_id": "3066ddab-dc70-4645-8087-4541b1a6c717",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Chemistry,Geography,Marine & Fisheries",
+    "combination_code": "ST3054"
+  },
+  {
+    "government_id": "3297ce0d-63eb-471e-b499-db5de15fef8a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,Geography,Marine & Fisheries",
+    "combination_code": "ST3022"
+  },
+  {
+    "government_id": "3587e7ab-c261-46a2-b744-1a5439f5f920",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Media Technology,Wood Work",
+    "combination_code": "ST3053"
+  },
+  {
+    "government_id": "370312dc-15f4-4a8b-b579-9ca5b40939d7",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,Electricity,Geography",
+    "combination_code": "ST3006"
+  },
+  {
+    "government_id": "38661751-e6eb-4cd8-aa21-41e12bb1a136",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Media Technology,Physics",
+    "combination_code": "ST3082"
+  },
+  {
+    "government_id": "38eb8e4a-0ed6-4fb4-9a19-b8822d04d6c5",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Physics,Wood Work",
+    "combination_code": "ST3038"
+  },
+  {
+    "government_id": "3a38b1fd-fd3c-4013-a833-21d370e5eccd",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Chemistry,Power Mechanics",
+    "combination_code": "ST3107"
+  },
+  {
+    "government_id": "40fd29a3-d656-4963-9627-5bf8a7f6ee94",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Chemistry,Metal Work",
+    "combination_code": "ST3085"
+  },
+  {
+    "government_id": "41d4ae7a-87d0-4c74-80ce-a49de869495d",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Home Science,Power Mechanics",
+    "combination_code": "ST3018"
+  },
+  {
+    "government_id": "442797dd-3c9a-4aed-b169-5c674137cd9e",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Home Science,Wood Work",
+    "combination_code": "ST3034"
+  },
+  {
+    "government_id": "4f2d590c-6ebb-498f-a7d2-2898143e0ae0",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,Geography,Media Technology",
+    "combination_code": "ST3079"
+  },
+  {
+    "government_id": "4f8fabbd-a958-423a-a9ef-84c7c785f0e2",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Chemistry,Geography,Metal Work",
+    "combination_code": "ST3099"
+  },
+  {
+    "government_id": "4ff97900-f3ea-4191-9b49-67aa1b797664",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Chemistry,Electricity,Geography",
+    "combination_code": "ST3017"
+  },
+  {
+    "government_id": "508d7371-c929-4842-b8d8-1d23da5951cb",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Home Science,Wood Work",
+    "combination_code": "ST3060"
+  },
+  {
+    "government_id": "51478c25-a92d-4427-a17e-54f8ff707057",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Electricity,Geography",
+    "combination_code": "ST3014"
+  },
+  {
+    "government_id": "516ac6ca-fd6b-43fc-aa39-40af119d398f",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,General Science,Metal Work",
+    "combination_code": "ST3086"
+  },
+  {
+    "government_id": "5248f139-313a-4f79-bd62-483e251e5e73",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,Geography,Power Mechanics",
+    "combination_code": "ST3016"
+  },
+  {
+    "government_id": "54ba1812-963f-42d5-8cb0-bd7b50e97ea1",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Aviation,Business Studies,Metal Work",
+    "combination_code": "ST3083"
+  },
+  {
+    "government_id": "5a18b7c4-1765-489a-b818-45148000ebd7",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Geography,Wood Work",
+    "combination_code": "ST3046"
+  },
+  {
+    "government_id": "5ba2a4f6-5bfc-4de7-9781-ceaa9ffd9bd5",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Media Technology,Metal Work",
+    "combination_code": "ST3097"
+  },
+  {
+    "government_id": "5fb3f9f6-1c29-421a-8933-57217c14a8b1",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Geography,Wood Work",
+    "combination_code": "ST3032"
+  },
+  {
+    "government_id": "5fe71ee2-befb-441a-8a92-e2acadb35708",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Marine & Fisheries,Media Technology",
+    "combination_code": "ST3061"
+  },
+  {
+    "government_id": "62733251-9b38-4814-84d3-be61ed6d94ea",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Media Technology,Metal Work",
+    "combination_code": "ST3104"
+  },
+  {
+    "government_id": "6355ce8f-7f1a-4bc4-ae6d-1e3def825eac",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Business Studies,Wood Work",
+    "combination_code": "ST3027"
+  },
+  {
+    "government_id": "666f7cf6-7569-4082-b711-5d111f37fb21",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Marine & Fisheries,Wood Work",
+    "combination_code": "ST3035"
+  },
+  {
+    "government_id": "6beb0734-76e5-449c-b521-d67aeca343a6",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Physics,Wood Work",
+    "combination_code": "ST3071"
+  },
+  {
+    "government_id": "708334ff-9187-4438-be20-8a85a7292a7c",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Media Technology,Physics",
+    "combination_code": "ST3073"
+  },
+  {
+    "government_id": "71941937-c712-4bd2-b02c-24bd81ceae37",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,General Science,Wood Work",
+    "combination_code": "ST3031"
+  },
+  {
+    "government_id": "741f3ae5-a142-4e8c-ac19-7d7ae87b108b",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Chemistry,Wood Work",
+    "combination_code": "ST3029"
+  },
+  {
+    "government_id": "7475de60-a789-4dd0-af01-3afe271c31b0",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Marine & Fisheries,Physics",
+    "combination_code": "ST3062"
+  },
+  {
+    "government_id": "794ae071-e3e1-4383-a531-2624f1149d0f",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Marine & Fisheries,Metal Work",
+    "combination_code": "ST3095"
+  },
+  {
+    "government_id": "7a64549e-3c8f-4743-9652-2d768aa869e2",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Chemistry,Media Technology",
+    "combination_code": "ST3066"
+  },
+  {
+    "government_id": "80f1aeae-8618-4469-b72e-0861195f5f5a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,General Science,Wood Work",
+    "combination_code": "ST3043"
+  },
+  {
+    "government_id": "821c51c5-61ca-4245-a73a-2e18e03c0c84",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Physics,Power Mechanics",
+    "combination_code": "ST3023"
+  },
+  {
+    "government_id": "82f30515-5fbf-4951-b3fb-cecfb3f4f9d2",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Chemistry,Geography,Media Technology",
+    "combination_code": "ST3078"
+  },
+  {
+    "government_id": "831551e6-e9e0-4d04-b899-91c5ffb86d34",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Geography,Wood Work",
+    "combination_code": "ST3055"
+  },
+  {
+    "government_id": "83ae8f1d-bb3b-4662-b8a3-0a2d8312ec7f",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Home Science,Metal Work",
+    "combination_code": "ST3094"
+  },
+  {
+    "government_id": "851cb0f9-65cc-47ac-968f-150c3e64f5b0",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Computer Studies,Media Technology",
+    "combination_code": "ST3067"
+  },
+  {
+    "government_id": "8abe6777-e71e-46e2-9407-766c12fa2f0d",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Marine & Fisheries,Physics",
+    "combination_code": "ST3042"
+  },
+  {
+    "government_id": "8d5c9715-9138-4223-8799-321f3ed8b687",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Physics,Power Mechanics",
+    "combination_code": "ST3115"
+  },
+  {
+    "government_id": "8ddfb07a-dd4e-4b73-98e2-399907b53a74",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Home Science,Power Mechanics",
+    "combination_code": "ST3117"
+  },
+  {
+    "government_id": "8e87ffba-fe64-423e-af0d-7082ed40b887",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Media Technology,Power Mechanics",
+    "combination_code": "ST3114"
+  },
+  {
+    "government_id": "8f3196be-2524-4dde-bacc-5b6cbd5407ee",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Geography,Power Mechanics",
+    "combination_code": "ST3110"
+  },
+  {
+    "government_id": "959a9ca4-9a0e-445e-b7d7-2c9a7df13017",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Marine & Fisheries,Wood Work",
+    "combination_code": "ST3063"
+  },
+  {
+    "government_id": "9823fbaf-5adf-413d-a117-253d192fe33e",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,General Science,Marine & Fisheries",
+    "combination_code": "ST3033"
+  },
+  {
+    "government_id": "9dd0600a-945e-4c9b-89d1-218f7a67ecfc",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,Geography,Physics",
+    "combination_code": "ST3026"
+  },
+  {
+    "government_id": "9e5aa477-f6ad-45d9-9ba4-c2f4743beec2",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,General Science,Power Mechanics",
+    "combination_code": "ST3109"
+  },
+  {
+    "government_id": "a8098847-b3c1-44f2-8cec-7c399d310c19",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Home Science,Marine & Fisheries",
+    "combination_code": "ST3045"
+  },
+  {
+    "government_id": "aa6d4e81-e216-46a3-ac85-60c935e79f19",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Home Science,Media Technology",
+    "combination_code": "ST3075"
+  },
+  {
+    "government_id": "ae074524-0616-4255-be8a-ed60afcc2042",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Business Studies,Power Mechanics",
+    "combination_code": "ST3106"
+  },
+  {
+    "government_id": "aeb916c2-889c-499e-8ca8-d9f852aea72b",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Home Science,Metal Work",
+    "combination_code": "ST3101"
+  },
+  {
+    "government_id": "aec371e2-22bc-4443-acd8-763a07fead17",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,Geography,Home Science",
+    "combination_code": "ST3007"
+  },
+  {
+    "government_id": "b07d78e5-3fc9-4628-8a2d-4bca01efee17",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Chemistry,Geography,Wood Work",
+    "combination_code": "ST3056"
+  },
+  {
+    "government_id": "b1a49b15-d5f0-43c0-85d1-cbb950cce303",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,General Science,Marine & Fisheries",
+    "combination_code": "ST3009"
+  },
+  {
+    "government_id": "bcd0f1a2-07df-425f-a872-a63441ab4c69",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Home Science,Media Technology",
+    "combination_code": "ST3080"
+  },
+  {
+    "government_id": "be9bada8-3cbe-41e8-978a-7335966eb5cf",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,Geography,Wood Work",
+    "combination_code": "ST3057"
+  },
+  {
+    "government_id": "bf4049bb-062f-4c81-8d9e-b4d19425b92c",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Marine & Fisheries,Power Mechanics",
+    "combination_code": "ST3112"
+  },
+  {
+    "government_id": "c1040ea4-f7ad-4e38-867f-4f57434daec5",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Media Technology,Power Mechanics",
+    "combination_code": "ST3021"
+  },
+  {
+    "government_id": "c33f8591-e374-4203-9f22-e3f3cfc433ce",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Home Science,Marine & Fisheries",
+    "combination_code": "ST3058"
+  },
+  {
+    "government_id": "c3b84936-1755-47e1-b7d5-37f8b4e7c2bc",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Computer Studies,Power Mechanics",
+    "combination_code": "ST3108"
+  },
+  {
+    "government_id": "c55ecbef-d654-41c0-866b-3089ed558a17",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Home Science,Wood Work",
+    "combination_code": "ST3048"
+  },
+  {
+    "government_id": "c80cc047-14d6-403f-a183-6eb9072c1e32",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Marine & Fisheries,Power Mechanics",
+    "combination_code": "ST3019"
+  },
+  {
+    "government_id": "c9ddf963-7cb2-433f-8f1b-31361b7d93f2",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Geography,Metal Work",
+    "combination_code": "ST3098"
+  },
+  {
+    "government_id": "c9e88cc0-9c60-4eb9-8cb2-acf4296c8b4f",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Marine & Fisheries,Wood Work",
+    "combination_code": "ST3049"
+  },
+  {
+    "government_id": "caa996db-4da8-4365-ad80-afd63202a42a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Metal Work,Physics",
+    "combination_code": "ST3092"
+  },
+  {
+    "government_id": "d7e341e5-6991-4260-ab91-a98f6f4163a4",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,Geography,Media Technology",
+    "combination_code": "ST3025"
+  },
+  {
+    "government_id": "d89ded2d-c5b7-47a7-aeb9-e81c58301c20",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Geography,Metal Work",
+    "combination_code": "ST3087"
+  },
+  {
+    "government_id": "e0177301-4871-40f8-ae76-313565b55341",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Home Science,Metal Work",
+    "combination_code": "ST3088"
+  },
+  {
+    "government_id": "e541a16c-7956-4843-81e9-487aeb352135",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Marine & Fisheries,Media Technology",
+    "combination_code": "ST3041"
+  },
+  {
+    "government_id": "e7a015af-a6f0-4a5d-8846-874fa0e9725a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Marine & Fisheries,Metal Work",
+    "combination_code": "ST3102"
+  },
+  {
+    "government_id": "ebc71ed6-23e4-4890-a2a0-91a862c5cbe0",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "General Science,Geography,Metal Work",
+    "combination_code": "ST3100"
+  },
+  {
+    "government_id": "ecefd0a9-289b-4800-b136-a8089f5683fb",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Geography,Marine & Fisheries",
+    "combination_code": "ST3037"
+  },
+  {
+    "government_id": "ee1b705d-9d47-4613-8afc-948819c5c374",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Chemistry,Marine & Fisheries",
+    "combination_code": "ST3030"
+  },
+  {
+    "government_id": "f2fb0390-12f5-4ed5-bfea-4c2c33ea00eb",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Geography,Media Technology",
+    "combination_code": "ST3077"
+  },
+  {
+    "government_id": "f6bf942b-af61-4678-b1d9-68bff10acf04",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Home Science,Marine & Fisheries",
+    "combination_code": "ST3039"
+  },
+  {
+    "government_id": "f7310193-f786-4142-8728-0b58096e081a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Home Science,Power Mechanics",
+    "combination_code": "ST3111"
+  },
+  {
+    "government_id": "f8c006c7-0eac-4030-afbd-a0f67ce79e30",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Geography,Media Technology,Wood Work",
+    "combination_code": "ST3069"
+  },
+  {
+    "government_id": "f9b764e7-70b0-451f-9e1e-045fe6c9f889",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,General Science,Power Mechanics",
+    "combination_code": "ST3116"
+  },
+  {
+    "government_id": "fb35ecb0-3378-4d7e-a23a-7d9ffa0e4a46",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Electricity,General Science,Media Technology",
+    "combination_code": "ST3012"
+  },
+  {
+    "government_id": "fbb5de07-cdb9-4a6d-b9c8-6eee57cfc44a",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Business Studies,Home Science,Media Technology",
+    "combination_code": "ST3070"
+  },
+  {
+    "government_id": "fc1f094d-6c8c-412a-939f-35f9316db283",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Computer Studies,General Science,Metal Work",
+    "combination_code": "ST3093"
+  },
+  {
+    "government_id": "fe1b4ed6-3867-4b89-a510-e08b2694e91d",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Business Studies,Marine & Fisheries",
+    "combination_code": "ST3028"
+  },
+  {
+    "government_id": "fe5d942e-3c61-4118-acf6-171a66db079e",
+    "pathway": "STEM",
+    "track": "TECHNICAL STUDIES",
+    "combination_name": "Biology,Geography,Marine & Fisheries",
+    "combination_code": "ST3052"
+  },
+  {
+    "government_id": "017eb67f-85db-4e78-939c-2a9b1b3d56b6",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Computer Studies,Geography,Islamic Religious Education",
+    "combination_code": "SS2033"
+  },
+  {
+    "government_id": "01da4094-b5ea-490a-82e4-08c87425da72",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Geography,Mandarine Chinese",
+    "combination_code": "SS2050"
+  },
+  {
+    "government_id": "04c1e4c6-4212-4a58-8b12-4a23a817b5d4",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Geography,History & Citizenship",
+    "combination_code": "SS2019"
+  },
+  {
+    "government_id": "059e3ab3-bdcb-4a78-891e-6f4a98af99a5",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,French",
+    "combination_code": "SS2112"
+  },
+  {
+    "government_id": "09516186-5e48-49e8-8d52-edb2ba56f117",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,German,History & Citizenship",
+    "combination_code": "SS2099"
+  },
+  {
+    "government_id": "09db34a6-07dd-46e4-a173-b576a66a00b9",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Geography,Literature in English",
+    "combination_code": "SS2061"
+  },
+  {
+    "government_id": "0dc616f6-4e30-4684-ac75-49ed17e8fdf6",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,German,Hindu Religious Education",
+    "combination_code": "SS2002"
+  },
+  {
+    "government_id": "1060e861-aa98-4e65-8757-d079323ba797",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "General Science,Geography,Hindu Religious Education",
+    "combination_code": "SS2041"
+  },
+  {
+    "government_id": "126a4348-1f63-42b7-918c-848bc5cfa41e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Computer Studies,Geography,History & Citizenship",
+    "combination_code": "SS2024"
+  },
+  {
+    "government_id": "16c2dde5-92fb-4171-9534-375ea927586b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,History & Citizenship,Mandarine Chinese",
+    "combination_code": "SS2092"
+  },
+  {
+    "government_id": "19659744-fb9c-4331-89d8-6cceebef6af7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Christian Religious Education,History & Citizenship",
+    "combination_code": "SS2057"
+  },
+  {
+    "government_id": "1ba17c5c-a821-4c4f-a809-8c450880c98b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,History & Citizenship,Literature in English",
+    "combination_code": "SS2004"
+  },
+  {
+    "government_id": "1c624205-51ce-4bf9-9ad7-19cc2362b79a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Geography,Indigenous Language",
+    "combination_code": "SS2065"
+  },
+  {
+    "government_id": "1d0468ad-6245-4d9e-8501-1766eff6b4a8",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,German,Islamic Religious Education",
+    "combination_code": "SS2003"
+  },
+  {
+    "government_id": "2178dc0f-4125-404a-813c-f3329fc73215",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,History & Citizenship,Literature in English",
+    "combination_code": "SS2100"
+  },
+  {
+    "government_id": "219cbf7e-17f8-48f5-af7a-d5bf7a0dd15d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "General Science,Geography,Islamic Religious Education",
+    "combination_code": "SS2042"
+  },
+  {
+    "government_id": "21cece19-470f-4de9-a66e-6ec7363467ee",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,Islamic Religious Education",
+    "combination_code": "SS2110"
+  },
+  {
+    "government_id": "225a01f5-6d70-4719-8dd7-31151e8c883b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,General Science",
+    "combination_code": "SS2115"
+  },
+  {
+    "government_id": "24a4aa7e-3ecb-4bac-87e9-18376f48f852",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,History & Citizenship,Mandarine Chinese",
+    "combination_code": "SS2101"
+  },
+  {
+    "government_id": "26c97e57-66ed-4251-9eb6-52641f391048",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Fasihi ya Kiswahili,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2071"
+  },
+  {
+    "government_id": "2c54b2f0-b14e-4769-b113-3952761ef940",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "General Science,Geography,History & Citizenship",
+    "combination_code": "SS2013"
+  },
+  {
+    "government_id": "2cf14031-7d0d-4cd6-bc0b-6712ca1ef635",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,German,Hindu Religious Education",
+    "combination_code": "SS2044"
+  },
+  {
+    "government_id": "2d924a08-24a8-41f9-a674-35f617e16324",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "French,Geography,Islamic Religious Education",
+    "combination_code": "SS2039"
+  },
+  {
+    "government_id": "2f2087a8-4333-4e03-b19c-3e0e99a3149e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Fasihi ya Kiswahili,History & Citizenship",
+    "combination_code": "SS2069"
+  },
+  {
+    "government_id": "366ab249-ef83-4f96-989f-a76fcaddcf52",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Computer Studies,History & Citizenship",
+    "combination_code": "SS2064"
+  },
+  {
+    "government_id": "367f079b-258c-418a-b070-c88dd1062dc3",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Hindu Religious Education,History & Citizenship,Mandarine Chinese",
+    "combination_code": "SS2086"
+  },
+  {
+    "government_id": "3e0c644d-1ae8-452e-8620-402ed0a0b857",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Fasihi ya Kiswahili,Geography,History & Citizenship",
+    "combination_code": "SS2018"
+  },
+  {
+    "government_id": "3e304224-d35c-4fec-afab-5768857dd07a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,Fasihi ya Kiswahili",
+    "combination_code": "SS2109"
+  },
+  {
+    "government_id": "418616e8-d56a-452d-9f79-4d4e9c6c73a5",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Business Studies,Christian Religious Education",
+    "combination_code": "SS2103"
+  },
+  {
+    "government_id": "43008954-2958-489f-800b-f627b49c8433",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "General Science,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2077"
+  },
+  {
+    "government_id": "45fd2e30-e31b-4ce0-8fd2-6597c6473b2d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "German,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2080"
+  },
+  {
+    "government_id": "4725d9e6-8308-45f0-9fcb-eb3685f2257d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Fasihi ya Kiswahili,Geography",
+    "combination_code": "SS2035"
+  },
+  {
+    "government_id": "49237051-a11f-4239-a540-1505a5e0288f",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Business Studies,History & Citizenship",
+    "combination_code": "SS2094"
+  },
+  {
+    "government_id": "4abec2d8-e897-4381-adc5-003d890e90f8",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Geography,History & Citizenship",
+    "combination_code": "SS2026"
+  },
+  {
+    "government_id": "4b06c6f7-39f5-4daf-aa6f-0dbc24d9e9b3",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "History & Citizenship,Islamic Religious Education,Mandarine Chinese",
+    "combination_code": "SS2087"
+  },
+  {
+    "government_id": "4b9ed172-d92b-4006-8581-0fc68321a25e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,French,History & Citizenship",
+    "combination_code": "SS2097"
+  },
+  {
+    "government_id": "4bd6e1b3-e987-46fe-9587-4bd6d65a9274",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "History & Citizenship,Islamic Religious Education,Literature in English",
+    "combination_code": "SS2083"
+  },
+  {
+    "government_id": "4d1b4d85-6571-4b77-9874-535dd5d8f4b0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,General Science,Islamic Religious Education",
+    "combination_code": "SS2116"
+  },
+  {
+    "government_id": "5677c93a-02f6-4f80-8b06-4aeeb5b58bcc",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Computer Studies,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2062"
+  },
+  {
+    "government_id": "57e1db7c-9517-49f2-a107-adcd3bca9753",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,German",
+    "combination_code": "SS2005"
+  },
+  {
+    "government_id": "5971c0bf-9d29-4b61-9988-326df03f87cc",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Hindu Religious Education,Literature in English",
+    "combination_code": "SS2012"
+  },
+  {
+    "government_id": "5ad839ba-1a20-4602-a027-88be1a8ccc1f",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,General Science,Hindu Religious Education",
+    "combination_code": "SS2117"
+  },
+  {
+    "government_id": "60791bac-ed83-4718-8320-68f2de5149e1",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,Hindu Religious Education,Mandarine Chinese",
+    "combination_code": "SS2052"
+  },
+  {
+    "government_id": "68e8fe59-fa6c-4c8d-a202-daf5b32e7b33",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,General Science,History & Citizenship",
+    "combination_code": "SS2098"
+  },
+  {
+    "government_id": "69a1311c-a14e-47ca-90aa-f600ac49bc37",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,German,History & Citizenship",
+    "combination_code": "SS2010"
+  },
+  {
+    "government_id": "6bd22d5b-b89d-40f4-a866-c3e829f3e160",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "French,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2074"
+  },
+  {
+    "government_id": "6c6ddfd2-dbe6-4d1d-af7f-01d83103be85",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Christian Religious Education,Geography",
+    "combination_code": "SS2029"
+  },
+  {
+    "government_id": "6d1bc72a-9bc4-41b4-ab83-7f51d55eba47",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Geography,Literature in English",
+    "combination_code": "SS2047"
+  },
+  {
+    "government_id": "72408fc3-0cf1-4928-882d-14e551bfe8c0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Geography,History & Citizenship",
+    "combination_code": "SS2025"
+  },
+  {
+    "government_id": "79b03075-7174-41c3-bb10-e2225f3b8b19",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Business Studies,Hindu Religious Education",
+    "combination_code": "SS2105"
+  },
+  {
+    "government_id": "7afe1907-54f1-46e2-9880-44ac0cdd233e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Geography,Hindu Religious Education",
+    "combination_code": "SS2031"
+  },
+  {
+    "government_id": "7c9cf114-abd1-4f74-a40e-3d4450deb351",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2006"
+  },
+  {
+    "government_id": "812fa74e-e971-4418-b361-f5528abdff51",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,Mandarine Chinese",
+    "combination_code": "SS2017"
+  },
+  {
+    "government_id": "82bf623a-4786-4547-b6a9-96699871c04f",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,General Science,History & Citizenship",
+    "combination_code": "SS2076"
+  },
+  {
+    "government_id": "8aa8e88c-14f8-44f8-9914-fe10f2b45939",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Hindu Religious Education,History & Citizenship,Literature in English",
+    "combination_code": "SS2085"
+  },
+  {
+    "government_id": "8d5d4e05-e8db-4d79-b02c-275f20106cf2",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Fasihi ya Kiswahili,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2070"
+  },
+  {
+    "government_id": "8e486ca8-d518-4848-9976-f32d1f4907c0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,German,History & Citizenship",
+    "combination_code": "SS2079"
+  },
+  {
+    "government_id": "90997997-7d93-4328-9e60-629bf04fd930",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Computer Studies,Geography,Hindu Religious Education",
+    "combination_code": "SS2032"
+  },
+  {
+    "government_id": "943883e6-50c1-418f-a16e-c8894c3a5d29",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Computer Studies,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2063"
+  },
+  {
+    "government_id": "9a86cc0f-0146-481e-ab63-2a9237fe79cb",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,History & Citizenship",
+    "combination_code": "SS2008"
+  },
+  {
+    "government_id": "9bd6a677-2e56-455b-8582-4bdceee60b10",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "French,Geography,Hindu Religious Education",
+    "combination_code": "SS2038"
+  },
+  {
+    "government_id": "9e50390d-29c3-48c1-ac9a-8a9787d2618a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,Literature in English",
+    "combination_code": "SS2009"
+  },
+  {
+    "government_id": "9e975bc0-f11e-4c54-8dc9-1236814fc92a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Computer Studies,History & Citizenship",
+    "combination_code": "SS2095"
+  },
+  {
+    "government_id": "9f7133f5-1d44-46a7-a005-ca49d382b392",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,Computer Studies",
+    "combination_code": "SS2106"
+  },
+  {
+    "government_id": "9fbc5c5c-566f-45c7-a8c2-eb3dc3b0b8fb",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Geography,German",
+    "combination_code": "SS2046"
+  },
+  {
+    "government_id": "a2b24029-bf0a-4532-bf91-60e8fd571821",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,Islamic Religious Education,Mandarine Chinese",
+    "combination_code": "SS2051"
+  },
+  {
+    "government_id": "a65956e3-18c3-48f9-8bb4-3fb1a5517244",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,Islamic Religious Education,Literature in English",
+    "combination_code": "SS2048"
+  },
+  {
+    "government_id": "acd88a47-5b07-478e-80da-a9862d6a9195",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,Computer Studies,Geography",
+    "combination_code": "SS2034"
+  },
+  {
+    "government_id": "b69b6ffa-ca87-4151-8368-0e6c9d045faa",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,History & Citizenship,Mandarine Chinese",
+    "combination_code": "SS2088"
+  },
+  {
+    "government_id": "bb2308a0-2999-478b-97f9-3af1bc16f498",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Computer Studies,Hindu Religious Education",
+    "combination_code": "SS2108"
+  },
+  {
+    "government_id": "c00a2951-1569-4268-bbe2-b934b8f8263a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2058"
+  },
+  {
+    "government_id": "c0990f2b-c995-406e-8cac-75b3d9f91d6d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,Hindu Religious Education,Literature in English",
+    "combination_code": "SS2049"
+  },
+  {
+    "government_id": "c230c7f4-4968-43c6-9a2c-b14d1864ac23",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,History & Citizenship,Literature in English",
+    "combination_code": "SS2082"
+  },
+  {
+    "government_id": "c375bf2d-4cbb-4dd9-a2f4-f13ff1cfe80d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,French,Islamic Religious Education",
+    "combination_code": "SS2113"
+  },
+  {
+    "government_id": "c3bd046f-8fd3-4f81-a55f-19d16bab78b4",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,French,Geography",
+    "combination_code": "SS2068"
+  },
+  {
+    "government_id": "c56e201c-1dd9-474d-a851-605656563807",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "German,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2081"
+  },
+  {
+    "government_id": "c76a23f3-20f9-43f1-96b0-c1ef7bffc779",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2059"
+  },
+  {
+    "government_id": "c8ae83f2-c8e2-4df6-8176-555447ab834c",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Hindu Religious Education,Mandarine Chinese",
+    "combination_code": "SS2014"
+  },
+  {
+    "government_id": "c98f163f-b1cb-42cd-b6e5-6f689fcad0da",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Fasihi ya Kiswahili,Geography,Hindu Religious Education",
+    "combination_code": "SS2037"
+  },
+  {
+    "government_id": "c995a2fb-bb01-40e9-8289-63f7d84cee79",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2020"
+  },
+  {
+    "government_id": "c9a75d44-28b3-4a49-8a5e-7c5010e9bf3f",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Business Studies,Islamic Religious Education",
+    "combination_code": "SS2104"
+  },
+  {
+    "government_id": "cbbe332f-a38e-4872-b594-85598dd62395",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Geography,Islamic Religious Education",
+    "combination_code": "SS2030"
+  },
+  {
+    "government_id": "cbe8cd67-e3bd-471e-a8ee-33d7823fcfa7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Geography,German",
+    "combination_code": "SS2066"
+  },
+  {
+    "government_id": "cbed7874-e773-422f-af03-9ea18000f43e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Islamic Religious Education,Mandarine Chinese",
+    "combination_code": "SS2015"
+  },
+  {
+    "government_id": "cef9471c-e510-4674-b725-ce248b60a7b2",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Arabic,Business Studies,Geography",
+    "combination_code": "SS2084"
+  },
+  {
+    "government_id": "d23ac15e-66bc-4ee9-9377-c13322bb037b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Islamic Religious Education,Literature in English",
+    "combination_code": "SS2011"
+  },
+  {
+    "government_id": "d477b973-398d-46b5-a977-fb099c87aa45",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2022"
+  },
+  {
+    "government_id": "d66500b5-baf8-40d3-8751-dbd772ea4a19",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,French,Geography",
+    "combination_code": "SS2040"
+  },
+  {
+    "government_id": "d7ae7ed8-e0e2-4192-aa35-859b64192592",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,General Science,Geography",
+    "combination_code": "SS2067"
+  },
+  {
+    "government_id": "d806fd33-3fbb-48d8-bf8d-e5f2edc130e9",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "French,Geography,History & Citizenship",
+    "combination_code": "SS2016"
+  },
+  {
+    "government_id": "da94fe68-43c1-4122-83c1-d0e230af4f0d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,Hindu Religious Education",
+    "combination_code": "SS2111"
+  },
+  {
+    "government_id": "dac1ed9b-6bfd-492b-bf68-90751bbc1db0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,Geography",
+    "combination_code": "SS2073"
+  },
+  {
+    "government_id": "dc976b35-275a-413f-8bde-935dd23aec4a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,French,Hindu Religious Education",
+    "combination_code": "SS2114"
+  },
+  {
+    "government_id": "e3581d34-db72-4015-a69c-c90098725fe9",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "General Science,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2078"
+  },
+  {
+    "government_id": "e3610803-b808-4091-9ace-83633a8544bd",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,History & Citizenship,Islamic Religious Education",
+    "combination_code": "SS2007"
+  },
+  {
+    "government_id": "e64c7fd8-ff22-42c6-b160-6703fa529e01",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Computer Studies,Islamic Religious Education",
+    "combination_code": "SS2107"
+  },
+  {
+    "government_id": "e81f3b10-6e0f-4255-8c3b-e1437c2fe2e0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,General Science,Geography",
+    "combination_code": "SS2043"
+  },
+  {
+    "government_id": "e97234b6-e7bb-41b1-871f-990d50a87e4c",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,History & Citizenship",
+    "combination_code": "SS2096"
+  },
+  {
+    "government_id": "ee02d314-ba5c-425c-a48f-434fedfe4acb",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Geography,Mandarine Chinese",
+    "combination_code": "SS2060"
+  },
+  {
+    "government_id": "f0655b21-c49e-49a9-b4af-1bd743e72bba",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Christian Religious Education,Geography",
+    "combination_code": "SS2001"
+  },
+  {
+    "government_id": "f14ba26e-284e-4881-af20-6d9dcbf44761",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Geography,German,Islamic Religious Education",
+    "combination_code": "SS2045"
+  },
+  {
+    "government_id": "f603b41a-dc6e-4c9f-9339-7e7718cc6d7a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "French,Hindu Religious Education,History & Citizenship",
+    "combination_code": "SS2072"
+  },
+  {
+    "government_id": "fa0bf89e-ecb4-4a11-ab4f-419cbea2f77e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Fasihi ya Kiswahili,Geography,Islamic Religious Education",
+    "combination_code": "SS2036"
+  },
+  {
+    "government_id": "fc980ff2-f0b6-4b05-aa75-7c928f0155b8",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Christian Religious Education,French,History & Citizenship",
+    "combination_code": "SS2075"
+  },
+  {
+    "government_id": "019ffa10-750b-73ac-95ac-efdb2fc348b0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "HUMANITIES & BUSINESS STUDIES",
+    "combination_name": "Business Studies,Geography,Sign Language skills",
+    "combination_code": "SS2119"
+  },
+  {
+    "government_id": "00c47cf5-d705-4bfe-ae8e-e90e83064146",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Computer Studies,French",
+    "combination_code": "SS1006"
+  },
+  {
+    "government_id": "03a10edc-605e-43fb-873d-a351335da5a1",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Computer Studies,Fasihi ya Kiswahili,Indigenous Language",
+    "combination_code": "SS1040"
+  },
+  {
+    "government_id": "04acaa1f-7bea-4e6c-b7bb-dc026ac8c222",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "General Science,Indigenous Language,Literature in English",
+    "combination_code": "SS1060"
+  },
+  {
+    "government_id": "17b09c45-738b-465d-8d39-8c7c151baa0a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,French,General Science",
+    "combination_code": "SS1014"
+  },
+  {
+    "government_id": "1a757065-db50-4903-9ab8-78d5fd0a85a6",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "German,Indigenous Language,Literature in English",
+    "combination_code": "SS1065"
+  },
+  {
+    "government_id": "28afec77-45fe-465d-9e0b-679ec24e3bf7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,Indigenous Language,Literature in English",
+    "combination_code": "SS1001"
+  },
+  {
+    "government_id": "2cc9814f-1fe1-4c53-89e1-918540cf42ed",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Indigenous Language,Literature in English",
+    "combination_code": "SS1002"
+  },
+  {
+    "government_id": "33a3b764-e695-44e6-a8a5-db52b3d020ea",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Fasihi ya Kiswahili,Indigenous Language",
+    "combination_code": "SS1043"
+  },
+  {
+    "government_id": "377449f3-4c48-464e-b851-ffc7ace89e64",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,French,Hindu Religious Education",
+    "combination_code": "SS1011"
+  },
+  {
+    "government_id": "3b56f3db-3057-44f2-a514-cdcfbacff3eb",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,General Science,Indigenous Language",
+    "combination_code": "SS1029"
+  },
+  {
+    "government_id": "404ad686-a60a-447e-8ee8-7a5d7c7432a1",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,German,Islamic Religious Education",
+    "combination_code": "SS1050"
+  },
+  {
+    "government_id": "4a22f1da-a869-4c25-9ae3-d722928cf4f7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,German,Indigenous Language",
+    "combination_code": "SS1025"
+  },
+  {
+    "government_id": "4b84d5cd-4450-4327-acde-8be48cb00a96",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Hindu Religious Education,Indigenous Language",
+    "combination_code": "SS1036"
+  },
+  {
+    "government_id": "4f731d43-ff55-49a7-bd50-964bbbf9be43",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Indigenous Language,Mandarine Chinese",
+    "combination_code": "SS1022"
+  },
+  {
+    "government_id": "51bc1867-5545-4465-a1f2-93d31dab70e3",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,Geography,Mandarine Chinese",
+    "combination_code": "SS1055"
+  },
+  {
+    "government_id": "5262307d-7d01-496d-8d97-46b1e41f7769",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Indigenous Language,Islamic Religious Education,Literature in English",
+    "combination_code": "SS1007"
+  },
+  {
+    "government_id": "5c667afc-f6cc-4f4f-9d5c-21a568669ea3",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Christian Religious Education,French,Mandarine Chinese",
+    "combination_code": "SS1077"
+  },
+  {
+    "government_id": "65bcd037-0dbe-412d-977c-2c20a119da21",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,Literature in English",
+    "combination_code": "SS1080"
+  },
+  {
+    "government_id": "6825c257-13c1-4e9e-987e-1a385a434fd8",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Indigenous Language,Islamic Religious Education",
+    "combination_code": "SS1038"
+  },
+  {
+    "government_id": "690f2b30-8f3f-473f-a178-db4f05ae14a7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,Geography,German",
+    "combination_code": "SS1051"
+  },
+  {
+    "government_id": "75910963-4734-4abb-b37d-2eaa32d44cf7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Indigenous Language,Literature in English,Mandarine Chinese",
+    "combination_code": "SS1068"
+  },
+  {
+    "government_id": "7c3e33c1-4056-41f7-a69b-1a5264a3ae13",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,Hindu Religious Education,Mandarine Chinese",
+    "combination_code": "SS1079"
+  },
+  {
+    "government_id": "7cac1a18-5ff3-45ba-bf4b-7c09eeb9c8ee",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,German,History & Citizenship",
+    "combination_code": "SS1049"
+  },
+  {
+    "government_id": "7e5cdca3-8e3b-47db-a9f4-79cd6e1b639a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Computer Studies,French,German",
+    "combination_code": "SS1047"
+  },
+  {
+    "government_id": "83e5b04a-7a8b-4f28-bb7e-bb3ffd2a0744",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "History & Citizenship,Indigenous Language,Literature in English",
+    "combination_code": "SS1067"
+  },
+  {
+    "government_id": "8530a183-dd84-44c7-b19b-24f8b221051e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,French,Islamic Religious Education",
+    "combination_code": "SS1009"
+  },
+  {
+    "government_id": "895c05fd-dfd4-4a00-86f2-0e1089c9c04d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,Islamic Religious Education,Mandarine Chinese",
+    "combination_code": "SS1078"
+  },
+  {
+    "government_id": "8c5a22b2-314c-48fd-8463-d02c2652be6b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Christian Religious Education,Fasihi ya Kiswahili,Indigenous Language",
+    "combination_code": "SS1034"
+  },
+  {
+    "government_id": "94f56106-c136-4e57-95c5-b44a7335c025",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Business Studies,French,Mandarine Chinese",
+    "combination_code": "SS1075"
+  },
+  {
+    "government_id": "9716795a-ee8e-4d50-92d8-3ea1ca1efaf2",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,German,Hindu Religious Education",
+    "combination_code": "SS1052"
+  },
+  {
+    "government_id": "9812dd78-2e96-480f-8620-fb1fa1214530",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,French,History & Citizenship",
+    "combination_code": "SS1016"
+  },
+  {
+    "government_id": "a42d931c-7189-4f55-a470-f338fe221d8a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,French,Indigenous Language",
+    "combination_code": "SS1032"
+  },
+  {
+    "government_id": "a60fe7d2-94fe-47d4-9f3b-0700cb00e866",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Hindu Religious Education,Indigenous Language,Literature in English",
+    "combination_code": "SS1005"
+  },
+  {
+    "government_id": "a67c8994-f04d-42cb-941c-f22d2de5619d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Literature in English,Mandarine Chinese",
+    "combination_code": "SS1082"
+  },
+  {
+    "government_id": "b259ca52-0959-45bc-a1d3-61051048de4e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Computer Studies,French,Mandarine Chinese",
+    "combination_code": "SS1076"
+  },
+  {
+    "government_id": "ba43a7b5-bb24-4456-8010-25101fd840fd",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Business Studies,French,German",
+    "combination_code": "SS1045"
+  },
+  {
+    "government_id": "c1beb4d4-dee5-423d-81ca-e031a784f628",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,Indigenous Language",
+    "combination_code": "SS1042"
+  },
+  {
+    "government_id": "c4a82357-2d06-4423-a704-05b998d53747",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,History & Citizenship,Indigenous Language",
+    "combination_code": "SS1024"
+  },
+  {
+    "government_id": "c6383c04-7a2d-4a39-958d-146b83916c3c",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,History & Citizenship,Literature in English",
+    "combination_code": "SS1081"
+  },
+  {
+    "government_id": "cec0f5d0-fa0f-40e2-ae64-ad327e7b6bbb",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,History & Citizenship,Mandarine Chinese",
+    "combination_code": "SS1056"
+  },
+  {
+    "government_id": "d2c2dc30-b5a7-462f-bdd1-6c42a431ff9f",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Business Studies,French",
+    "combination_code": "SS1004"
+  },
+  {
+    "government_id": "d6f44ccb-0ee5-4d13-b107-4d50868d78ed",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Geography,Indigenous Language,Literature in English",
+    "combination_code": "SS1061"
+  },
+  {
+    "government_id": "dbb8ba14-b60b-4bc4-b7af-8b7c76b992c6",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,French,Geography",
+    "combination_code": "SS1015"
+  },
+  {
+    "government_id": "dd169288-d62b-4d4b-be7b-a46f460a260d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,General Science,Mandarine Chinese",
+    "combination_code": "SS1054"
+  },
+  {
+    "government_id": "e3d2c6f6-d263-4ce8-b11d-a28322207a9e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Business Studies,Indigenous Language,Literature in English",
+    "combination_code": "SS1012"
+  },
+  {
+    "government_id": "ec5ee1b9-ca2c-4b8b-9fae-7057f305fc8b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "French,General Science,German",
+    "combination_code": "SS1053"
+  },
+  {
+    "government_id": "ee876c22-a5c4-4d28-a0b3-b0a6cffd5afe",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Computer Studies,Indigenous Language,Literature in English",
+    "combination_code": "SS1010"
+  },
+  {
+    "government_id": "f21b1f90-80f4-4dba-850f-77134157c072",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Christian Religious Education,French,German",
+    "combination_code": "SS1048"
+  },
+  {
+    "government_id": "f273effa-38d9-47ad-816b-544053041e11",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Geography,Indigenous Language",
+    "combination_code": "SS1027"
+  },
+  {
+    "government_id": "f371e78b-7782-4f8e-9e00-349227263cf0",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Christian Religious Education,Indigenous Language,Literature in English",
+    "combination_code": "SS1003"
+  },
+  {
+    "government_id": "f8d38375-7933-4ff4-ba2e-91139c012920",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Indigenous Language,Literature in English",
+    "combination_code": "SS1013"
+  },
+  {
+    "government_id": "fb91c1b5-a946-4b0e-933c-cadfea527538",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Christian Religious Education,French",
+    "combination_code": "SS1008"
+  },
+  {
+    "government_id": "019ffa13-93d5-76c9-8711-4c5395cc897b",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Christian Religious Education,Sign Language skills",
+    "combination_code": "SS1085"
+  },
+  {
+    "government_id": "019ffa14-1390-7a68-b8c0-c12924a61954",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,General Science,Sign Language skills",
+    "combination_code": "SS1086"
+  },
+  {
+    "government_id": "019ffa15-8fc1-7edf-8027-d0bcb1e79f60",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Indigenous Language,Sign Language skills",
+    "combination_code": "SS1087"
+  },
+  {
+    "government_id": "019ffa16-c932-7564-a082-d1d89744ddd5",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Hindu Religious Education,Sign Language skills",
+    "combination_code": "SS1088"
+  },
+  {
+    "government_id": "019ffa17-8174-77f4-bfff-589664eabbd9",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Mandarine Chinese,Sign Language skills",
+    "combination_code": "SS1089"
+  },
+  {
+    "government_id": "019ffa18-6f50-7894-9f2e-c695d4363365",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Business Studies,Sign Language skills",
+    "combination_code": "SS1091"
+  },
+  {
+    "government_id": "019ffa18-bfd0-7a37-a074-260dd731abf7",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Business Studies,Fasihi ya Kiswahili,Sign Language skills",
+    "combination_code": "SS1092"
+  },
+  {
+    "government_id": "019ffa19-76fd-74a0-a565-fbf0f1267a28",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Christian Religious Education,Fasihi ya Kiswahili,Sign Language skills",
+    "combination_code": "SS1093"
+  },
+  {
+    "government_id": "019ffa1f-bf59-7352-8bfa-89bdcd5be8cf",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,General Science,Sign Language skills",
+    "combination_code": "SS1099"
+  },
+  {
+    "government_id": "019ffa20-134e-7ad7-9293-e5a66eb22f7a",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Computer Studies,Fasihi ya Kiswahili,Sign Language skills",
+    "combination_code": "SS1100"
+  },
+  {
+    "government_id": "019ffa20-56fd-7ad0-960e-410b04801005",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,History & Citizenship,Sign Language skills",
+    "combination_code": "SS1101"
+  },
+  {
+    "government_id": "019ffa20-9f96-71a6-bb80-949efba4f7fa",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,French,Sign Language skills",
+    "combination_code": "SS1102"
+  },
+  {
+    "government_id": "019ffa20-fa6f-7215-9bea-0b75abb8ebbd",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Fasihi ya Kiswahili,Sign Language skills",
+    "combination_code": "SS1103"
+  },
+  {
+    "government_id": "019ffa18-0710-7183-b8ef-e807b892d295",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Islamic Religious Education,Sign Language skills",
+    "combination_code": "SS1090"
+  },
+  {
+    "government_id": "019ffa21-40aa-7311-81e1-e8274a2242d8",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Hindu Religious Education,Sign Language skills",
+    "combination_code": "SS1104"
+  },
+  {
+    "government_id": "019ffa21-882a-7e88-8b18-f92c212081ed",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Mandarine Chinese,Sign Language skills",
+    "combination_code": "SS1105"
+  },
+  {
+    "government_id": "019ffa22-0c80-7f0e-b89e-5d2dc2c46a46",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Computer Studies,Sign Language skills",
+    "combination_code": "SS1106"
+  },
+  {
+    "government_id": "019ffa1c-bece-7b7a-a65f-fc7b73e76999",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Geography,Sign Language skills",
+    "combination_code": "SS1094"
+  },
+  {
+    "government_id": "019ffa1d-f821-7223-9f3a-cef50e9b32bc",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Geography,Sign Language skills",
+    "combination_code": "SS1096"
+  },
+  {
+    "government_id": "019ffa34-8936-79de-a82b-deafc2ea0d73",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,French,Sign Language skills",
+    "combination_code": "SS1107"
+  },
+  {
+    "government_id": "019ffa1d-3b1f-7111-96e3-1432f3cf425d",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,History & Citizenship,Sign Language skills",
+    "combination_code": "SS1095"
+  },
+  {
+    "government_id": "019ffa41-e6ba-79dc-b1f5-5f28a791557e",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Fasihi ya Kiswahili,Literature in English,Sign Language skills",
+    "combination_code": "SS1108"
+  },
+  {
+    "government_id": "019ffa1e-e658-71aa-917a-e6828f689067",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Indigenous Language,Literature in English,Sign Language skills",
+    "combination_code": "SS1097"
+  },
+  {
+    "government_id": "019ffa1f-5248-784b-83ec-5da753c87e34",
+    "pathway": "SOCIAL SCIENCES",
+    "track": "LANGUAGES & LITERATURE",
+    "combination_name": "Arabic,Islamic Religious Education,Sign Language skills",
+    "combination_code": "SS1098"
+  },
+  {
+    "government_id": "04ea6325-cde4-47f3-99cf-33d1e1899d6c",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Computer Studies,Fine Arts,Music & Dance",
+    "combination_code": "AS1021"
+  },
+  {
+    "government_id": "0b199478-3e58-48ff-9490-b724c4f514aa",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,General Science,Music & Dance",
+    "combination_code": "AS1027"
+  },
+  {
+    "government_id": "117ed24b-45eb-4b9f-8145-451f3d1fa4eb",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Hindu Religious Education,Theatre & Film",
+    "combination_code": "AS1007"
+  },
+  {
+    "government_id": "21d1a140-fd7b-416b-822e-6846af18c3f3",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Christian Religious Education,Fine Arts,Theatre & Film",
+    "combination_code": "AS1005"
+  },
+  {
+    "government_id": "25211070-b138-4b82-813d-bbb7383a5c1d",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Arabic,Fine Arts,Theatre & Film",
+    "combination_code": "AS1001"
+  },
+  {
+    "government_id": "256dccd0-2ac2-4303-a2ee-cf9a3289e55a",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,German,Theatre & Film",
+    "combination_code": "AS1012"
+  },
+  {
+    "government_id": "2b07cc86-b045-4b55-b34f-901140650154",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Mandarine Chinese,Music & Dance",
+    "combination_code": "AS1032"
+  },
+  {
+    "government_id": "2fe4f6d1-7550-4dff-92a3-8e2794185af4",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,German,Music & Dance",
+    "combination_code": "AS1029"
+  },
+  {
+    "government_id": "4172d17b-38e1-4f57-90f2-36171641fd0e",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,French,Theatre & Film",
+    "combination_code": "AS1009"
+  },
+  {
+    "government_id": "42649098-b096-41cf-be7e-ff47246109bd",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Christian Religious Education,Fine Arts,Music & Dance",
+    "combination_code": "AS1022"
+  },
+  {
+    "government_id": "5845b8a8-26a5-4737-81b3-2749a76fbb4e",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,History & Citizenship,Music & Dance",
+    "combination_code": "AS1030"
+  },
+  {
+    "government_id": "5e925ff9-47af-46d5-945c-883cb371d3b4",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Arabic,Fine Arts,Music & Dance",
+    "combination_code": "AS1018"
+  },
+  {
+    "government_id": "5eb3b9d0-c065-4121-bc98-3b1457a186b4",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Islamic Religious Education,Music & Dance",
+    "combination_code": "AS1023"
+  },
+  {
+    "government_id": "72cd7742-15db-4b7b-abcb-00f1b531d65c",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Hindu Religious Education,Music & Dance",
+    "combination_code": "AS1024"
+  },
+  {
+    "government_id": "73b73ff2-c284-491e-9754-ade7555d21f4",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Mandarine Chinese,Theatre & Film",
+    "combination_code": "AS1015"
+  },
+  {
+    "government_id": "73b93ab7-989a-4bb5-b955-cefab8b8262c",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,French,Music & Dance",
+    "combination_code": "AS1026"
+  },
+  {
+    "government_id": "9e5afb89-a210-4195-a0f9-794260762d38",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,General Science,Theatre & Film",
+    "combination_code": "AS1010"
+  },
+  {
+    "government_id": "b2058064-6a83-43d4-a5d2-cd9464d88150",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fasihi ya Kiswahili,Fine Arts,Theatre & Film",
+    "combination_code": "AS1008"
+  },
+  {
+    "government_id": "ce8f1cd9-1851-47d7-97a7-a9afa658bf40",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Business Studies,Fine Arts,Music & Dance",
+    "combination_code": "AS1020"
+  },
+  {
+    "government_id": "d5d0a13e-fc32-4c57-8e59-65fc1b49fb97",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Computer Studies,Fine Arts,Theatre & Film",
+    "combination_code": "AS1004"
+  },
+  {
+    "government_id": "de783179-fb25-415c-84d5-815baa1eca82",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Literature in English,Theatre & Film",
+    "combination_code": "AS1014"
+  },
+  {
+    "government_id": "dfde9d1a-6ef0-4493-bb84-1550dd447014",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,History & Citizenship,Theatre & Film",
+    "combination_code": "AS1013"
+  },
+  {
+    "government_id": "e9195e92-74ca-46d7-85fb-d8d1d8fb4b49",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Islamic Religious Education,Theatre & Film",
+    "combination_code": "AS1006"
+  },
+  {
+    "government_id": "e95695c9-5c34-4c6a-b48a-4b100bf298e7",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fasihi ya Kiswahili,Fine Arts,Music & Dance",
+    "combination_code": "AS1025"
+  },
+  {
+    "government_id": "ea58c318-8656-463d-84ce-ac741a65e877",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Fine Arts,Literature in English,Music & Dance",
+    "combination_code": "AS1031"
+  },
+  {
+    "government_id": "019ff660-5123-7266-b0dc-dce4d0885f13",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "ARTS",
+    "combination_name": "Literature in English,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS1053"
+  },
+  {
+    "government_id": "019ff674-a105-7856-9f8e-f81696d51f4f",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Home Science,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2055"
+  },
+  {
+    "government_id": "019ff664-428b-7463-9003-c70b7c8afab7",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fasihi ya Kiswahili,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2031"
+  },
+  {
+    "government_id": "019ff664-cc0e-77d8-900c-ffa5c80ee1fd",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Arabic,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2032"
+  },
+  {
+    "government_id": "019ff665-b073-76e2-a190-9dc8815cf7e1",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Mandarine Chinese,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2033"
+  },
+  {
+    "government_id": "019ff666-9128-7942-a4de-eaf9d9c83798",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "German,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2035"
+  },
+  {
+    "government_id": "019ff666-f7d0-7122-9b57-b64d27a4332f",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Media Technology,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2036"
+  },
+  {
+    "government_id": "019ff667-72de-7a65-9433-1ffdf33ef0b5",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Marine & Fisheries,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2037"
+  },
+  {
+    "government_id": "019ff667-d8d2-7544-a855-df4cd7feb929",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "General Science,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2038"
+  },
+  {
+    "government_id": "019ff66c-c3e2-7704-840d-a20c1a79edc5",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "General Science,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2046"
+  },
+  {
+    "government_id": "019ff66d-7942-7b18-95d2-fd83e26befae",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Literature in English,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2047"
+  },
+  {
+    "government_id": "019ff672-cc8d-7ad3-8b63-7b26e8a328d5",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "German,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2052"
+  },
+  {
+    "government_id": "019ff666-24e0-7975-91c1-9cb61a52a21b",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "French,Sports & Recreation,Theatre & Film",
+    "combination_code": "AS2034"
+  },
+  {
+    "government_id": "019ff668-4145-7754-b25d-29d18595fe6b",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Computer Studies,Fine Arts,Sports & Recreation",
+    "combination_code": "AS2039"
+  },
+  {
+    "government_id": "019ff668-a7e3-7e7a-bbfe-0c5de7a0e9fb",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fine Arts,Marine & Fisheries,Sports & Recreation",
+    "combination_code": "AS2040"
+  },
+  {
+    "government_id": "019ff669-258e-738e-b21d-3d17bdabbb93",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fine Arts,Geography,Sports & Recreation",
+    "combination_code": "AS2041"
+  },
+  {
+    "government_id": "019ff669-8a26-7b12-913b-37885a0d252b",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fine Arts,History & Citizenship,Sports & Recreation",
+    "combination_code": "AS2042"
+  },
+  {
+    "government_id": "019ff669-fbe5-7cd2-bb29-1b4d1ebe6c9a",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Business Studies,Fine Arts,Sports & Recreation",
+    "combination_code": "AS2043"
+  },
+  {
+    "government_id": "019ff66a-5d34-761a-8e58-5f52f4ea9e81",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fine Arts,General Science,Sports & Recreation",
+    "combination_code": "AS2044"
+  },
+  {
+    "government_id": "019ff66a-e2d8-7737-b9c3-fb850fbdd6b8",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fine Arts,Home Science,Sports & Recreation",
+    "combination_code": "AS2045"
+  },
+  {
+    "government_id": "019ff66e-04ed-7c6e-b418-e03d2dd39bc0",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Fasihi ya Kiswahili,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2048"
+  },
+  {
+    "government_id": "019ff670-85d4-78cb-ad06-6bbc531cfc08",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Arabic,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2049"
+  },
+  {
+    "government_id": "019ff671-31ed-7b8d-bfc1-8de2ebbf8a8d",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Mandarine Chinese,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2050"
+  },
+  {
+    "government_id": "019ff672-40d6-7a48-a2cc-7046ca5caab3",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "French,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2051"
+  },
+  {
+    "government_id": "019ff673-8a36-78b8-b0df-5815012f80f8",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Media Technology,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2053"
+  },
+  {
+    "government_id": "019ff674-2bdb-739a-b7ef-3e2ea1996154",
+    "pathway": "ARTS & SPORTS SCIENCES",
+    "track": "SPORTS",
+    "combination_name": "Marine & Fisheries,Music & Dance,Sports & Recreation",
+    "combination_code": "AS2054"
+  }
+]

@@ -7,9 +7,16 @@ def get_school_stats(school: School):
     social = 0
     arts = 0
 
-    for combo in school.combinations:
+    for relationship in school.combinations:
 
-        pathway = (combo.pathway or "").lower()
+        combination = relationship.combination
+
+        if not combination:
+            continue
+
+        pathway = (
+            combination.pathway or ""
+        ).lower()
 
         if "stem" in pathway:
             stem += 1
