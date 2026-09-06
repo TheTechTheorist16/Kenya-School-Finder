@@ -12,7 +12,7 @@ from routers.careers import router as careers_router
 
 
 app = FastAPI(
-    title="Kenya School Finder API",
+    title="The Tech Theorist - Kenya School Finder API",
     version="1.0.0"
 )
 
@@ -56,6 +56,6 @@ app.include_router(careers_router)
 @app.get("/")
 def home():
     return {
-        "message": "Welcome to the Kenya School Finder API",
+        "message": "Welcome to the The Tech Theorist - Kenya School Finder API",
         "status": "online"
     }

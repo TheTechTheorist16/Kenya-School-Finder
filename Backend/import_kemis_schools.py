@@ -1,9 +1,15 @@
 import time
+import re
+import hashlib
 import requests
 import urllib3
 
 from database import SessionLocal
-from models import School, SubjectCombination
+from models import (
+    School,
+    SubjectCombination,
+    SchoolCombination
+)
 
 
 # ============================================================
@@ -30,6 +36,35 @@ urllib3.disable_warnings(
 # ============================================================
 
 db = SessionLocal()
+
+
+# ============================================================
+# SCHOOL ID GENERATOR
+# ============================================================
+
+def generate_school_id(name):
+
+    """
+    Generate a stable internal ID from the school name.
+
+    Example:
+        ST MARYS GIRLS
+        -> school-xxxxxxxx
+    """
+
+    normalized = re.sub(
+        r"[^a-z0-9]+",
+        "-",
+        name.lower()
+    ).strip("-")
+
+    # Add a short hash so similarly named schools
+    # don't accidentally receive the same ID.
+    hash_part = hashlib.sha1(
+        name.lower().encode("utf-8")
+    ).hexdigest()[:8]
+
+    return f"{normalized}-{hash_part}"
 
 
 # ============================================================
@@ -70,7 +105,9 @@ def get_schools_for_combination(government_id):
 
             else:
 
-                print("      Giving up on this combination.")
+                print(
+                    "      Giving up on this combination."
+                )
 
                 return None
 
@@ -92,9 +129,11 @@ print()
 print("=" * 60)
 print("KEMIS SCHOOL IMPORT")
 print("=" * 60)
+
 print(
     f"Subject combinations found: {len(combinations)}"
 )
+
 print("=" * 60)
 print()
 
@@ -105,6 +144,7 @@ print()
 
 schools_created = 0
 schools_existing = 0
+
 relationships_created = 0
 relationships_existing = 0
 
@@ -115,7 +155,10 @@ failed = []
 # PROCESS EACH COMBINATION
 # ============================================================
 
-for index, combination in enumerate(combinations, start=1):
+for index, combination in enumerate(
+    combinations,
+    start=1
+):
 
     print(
         f"[{index}/{len(combinations)}] "
@@ -148,7 +191,9 @@ for index, combination in enumerate(combinations, start=1):
 
     if not schools:
 
-        print("   No schools found.")
+        print(
+            "   No schools found."
+        )
 
         continue
 
@@ -165,7 +210,9 @@ for index, combination in enumerate(combinations, start=1):
     for data in schools:
 
         name = (
-            data.get("senior_school_name") or ""
+            data.get(
+                "senior_school_name"
+            ) or ""
         ).strip()
 
 
@@ -175,9 +222,6 @@ for index, combination in enumerate(combinations, start=1):
 
         # ----------------------------------------------------
         # Find existing school
-        #
-        # Since this endpoint does not give us a school UUID,
-        # use the normalized school name.
         # ----------------------------------------------------
 
         school = (
@@ -195,8 +239,14 @@ for index, combination in enumerate(combinations, start=1):
 
         if school is None:
 
+            school_id = generate_school_id(
+                name
+            )
+
+
             school = School(
-                school_id=None,
+
+                school_id=school_id,
 
                 name=name,
 
@@ -221,32 +271,164 @@ for index, combination in enumerate(combinations, start=1):
                 )
             )
 
+
             db.add(school)
 
             db.flush()
 
             schools_created += 1
 
+
         else:
 
             schools_existing += 1
 
 
+            # ------------------------------------------------
+            # Update missing/basic school information
+            # ------------------------------------------------
+
+            if not school.school_id:
+
+                school.school_id = (
+                    generate_school_id(name)
+                )
+
+
+            if data.get("county"):
+
+                school.county = data.get(
+                    "county"
+                )
+
+
+            if data.get("cluster"):
+
+                school.cluster = data.get(
+                    "cluster"
+                )
+
+
+            if data.get("category"):
+
+                school.category = data.get(
+                    "category"
+                )
+
+
+            if data.get(
+                "accomodation_type"
+            ):
+
+                school.accommodation = data.get(
+                    "accomodation_type"
+                )
+
+
+            if data.get("gender"):
+
+                school.gender = data.get(
+                    "gender"
+                )
+
+
         # ----------------------------------------------------
-        # Add combination relationship
+        # Check existing relationship
         # ----------------------------------------------------
 
-        if combination not in school.combinations:
+        existing_relationship = (
 
-            school.combinations.append(
-                combination
+            db.query(SchoolCombination)
+
+            .filter(
+                SchoolCombination.school_id
+                == school.school_id,
+
+                SchoolCombination.government_id
+                == combination.government_id
+            )
+
+            .first()
+
+        )
+
+
+        # ----------------------------------------------------
+        # Create relationship
+        # ----------------------------------------------------
+
+        if existing_relationship is None:
+
+            relationship = SchoolCombination(
+
+                school_id=school.school_id,
+
+                government_id=(
+                    combination.government_id
+                ),
+
+                cluster=data.get(
+                    "cluster"
+                ),
+
+                category=data.get(
+                    "category"
+                ),
+
+                gender=data.get(
+                    "gender"
+                ),
+
+                accommodation=data.get(
+                    "accomodation_type"
+                )
+            )
+
+
+            db.add(
+                relationship
             )
 
             relationships_created += 1
 
+
         else:
 
             relationships_existing += 1
+
+
+            # ------------------------------------------------
+            # Update relationship information
+            # ------------------------------------------------
+
+            if data.get("cluster"):
+
+                existing_relationship.cluster = (
+                    data.get("cluster")
+                )
+
+
+            if data.get("category"):
+
+                existing_relationship.category = (
+                    data.get("category")
+                )
+
+
+            if data.get("gender"):
+
+                existing_relationship.gender = (
+                    data.get("gender")
+                )
+
+
+            if data.get(
+                "accomodation_type"
+            ):
+
+                existing_relationship.accommodation = (
+                    data.get("accomodation_type")
+                )
 
 
     # --------------------------------------------------------
@@ -297,14 +479,19 @@ print(
     f"Failed combinations       : {len(failed)}"
 )
 
+
 if failed:
 
     print()
-    print("Failed combination IDs:")
+    print(
+        "Failed combination IDs:"
+    )
 
     for combination_id in failed:
+
         print(
             f"  - {combination_id}"
         )
+
 
 print("=" * 60)
