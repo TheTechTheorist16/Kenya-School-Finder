@@ -12,7 +12,7 @@ BASE_URL = (
     "map/senior-secondary/subject-combinations"
 )
 
-db = SessionLocal()
+db = SessionLocal()a
 
 schools = db.query(School).all()
 total = len(schools)
