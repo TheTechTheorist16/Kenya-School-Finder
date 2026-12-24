@@ -61,7 +61,7 @@ cp .env.example .env
 
 ```bash
 cd ai-agent
-uvicorn main:app --host 127.0.0.1 --port 8001 --reload
+uvicorn main:app --host 0.0.0.0 --port 8001 --reload
 ```
 
 Interactive OpenAPI docs are available at `http://127.0.0.1:8001/docs`.

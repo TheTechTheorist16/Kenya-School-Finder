@@ -70,3 +70,5 @@ CORS_ORIGINS = [
 ]
 if "http://localhost:8080" not in CORS_ORIGINS:
     CORS_ORIGINS.append("http://localhost:8080")
+if "http://192.168.100.2:8080" not in CORS_ORIGINS:
+    CORS_ORIGINS.append("http://192.168.100.2:8080")
