@@ -10,23 +10,27 @@ def get_subjects():
 
     db = SessionLocal()
 
-    combinations = db.query(
-        SubjectCombination.combination_name
-    ).all()
+    try:
+        combinations = db.query(
+            SubjectCombination.combination_name
+        ).all()
 
-    subjects = set()
+        subjects = set()
 
-    for combo in combinations:
+        for combo in combinations:
 
-        if combo.combination_name:
+            if combo.combination_name:
 
-            for subject in combo.combination_name.split(","):
+                for subject in combo.combination_name.split(","):
 
-                subjects.add(subject.strip())
+                    cleaned = subject.strip()
+                    if cleaned:
+                        subjects.add(cleaned)
 
-    db.close()
+        return sorted(subjects)
 
-    return sorted(subjects)
+    finally:
+        db.close()
 
 
 @router.get("/statistics")
@@ -34,25 +38,43 @@ def get_statistics():
 
     db = SessionLocal()
 
-    statistics = {
+    try:
+        counties = (
+            db.query(School.county)
+            .filter(School.county.isnot(None))
+            .filter(School.county != "")
+            .distinct()
+            .all()
+        )
 
-        "schools":
-            db.query(School).count(),
+        clusters = (
+            db.query(School.cluster)
+            .filter(School.cluster.isnot(None))
+            .filter(School.cluster != "")
+            .distinct()
+            .all()
+        )
 
-        "subject_combinations":
-            db.query(SubjectCombination).count(),
+        statistics = {
 
-        "counties":
-            db.query(School.county).distinct().count(),
+            "schools":
+                db.query(School).count(),
 
-        "clusters":
-            db.query(School.cluster).distinct().count(),
+            "subject_combinations":
+                db.query(SubjectCombination).count(),
 
-        "subjects":
-            len(get_subjects())
+            "counties":
+                len({row[0].strip().upper() for row in counties if row[0] and row[0].strip()}),
 
-    }
+            "clusters":
+                len({row[0].strip().upper() for row in clusters if row[0] and row[0].strip()}),
 
-    db.close()
+            "subjects":
+                len(get_subjects())
 
-    return statistics
+        }
+
+        return statistics
+
+    finally:
+        db.close()

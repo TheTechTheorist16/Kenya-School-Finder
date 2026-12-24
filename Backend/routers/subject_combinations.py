@@ -1,4 +1,7 @@
+from typing import Optional
+
 from fastapi import APIRouter
+from sqlalchemy import func
 from database import SessionLocal
 from models import SubjectCombination
 
@@ -12,7 +15,7 @@ router = APIRouter()
 @router.get("/subject-combinations")
 def get_subject_combinations(
     track: str,
-    combination_code: str = None
+    combination_code: Optional[str] = None
 ):
 
     db = SessionLocal()
@@ -22,15 +25,16 @@ def get_subject_combinations(
         query = (
             db.query(SubjectCombination)
             .filter(
-                SubjectCombination.track == track
+                func.upper(func.trim(SubjectCombination.track))
+                == track.strip().upper()
             )
         )
 
-        if combination_code:
+        if combination_code and combination_code.strip():
 
             query = query.filter(
-                SubjectCombination.combination_code
-                == combination_code
+                func.upper(func.trim(SubjectCombination.combination_code))
+                == combination_code.strip().upper()
             )
 
         combinations = (

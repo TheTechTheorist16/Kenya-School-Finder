@@ -1,4 +1,7 @@
-from fastapi import APIRouter, HTTPException
+from typing import Optional
+
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from database import SessionLocal
@@ -18,7 +21,10 @@ router = APIRouter()
 # ============================================================
 
 @router.get("/schools")
-def get_schools(limit: int = 20):
+def get_schools(
+    limit: int = Query(default=20, ge=1, le=500),
+    offset: int = Query(default=0, ge=0),
+):
 
     db = SessionLocal()
 
@@ -26,6 +32,7 @@ def get_schools(limit: int = 20):
 
         schools = (
             db.query(School)
+            .offset(offset)
             .limit(limit)
             .all()
         )
@@ -47,6 +54,95 @@ def get_schools(limit: int = 20):
             }
 
             for school in schools
+
+        ]
+
+    finally:
+
+        db.close()
+
+
+# ============================================================
+# GET SCHOOLS BY SUBJECT COMBINATION
+# Registered before /schools/{school_id} so FastAPI does not
+# treat "by-combination" as a school_id path parameter.
+# ============================================================
+
+@router.get("/schools/by-combination")
+def get_schools_by_combination(
+    code: str,
+    limit: Optional[int] = Query(default=None, ge=1, le=1000),
+):
+
+    db = SessionLocal()
+
+    try:
+        cleaned_code = code.strip().upper()
+        if not cleaned_code:
+            return []
+
+        query = (
+
+            db.query(SchoolCombination)
+
+            .join(
+                SchoolCombination.school
+            )
+
+            .join(
+                SchoolCombination.combination
+            )
+
+            .filter(
+                func.upper(func.trim(SubjectCombination.combination_code))
+                == cleaned_code
+            )
+
+        )
+
+        if limit is not None:
+            query = query.limit(limit)
+
+        relationships = query.all()
+
+
+        return [
+
+            {
+                "school_id":
+                    relationship.school.school_id,
+
+                "name":
+                    relationship.school.name,
+
+                "region":
+                    relationship.school.region,
+
+                "county":
+                    relationship.school.county,
+
+                "sub_county":
+                    relationship.school.sub_county,
+
+                # IMPORTANT:
+                # These come from the relationship,
+                # because they describe the school
+                # for this particular combination.
+
+                "cluster":
+                    relationship.cluster,
+
+                "gender":
+                    relationship.gender,
+
+                "accommodation":
+                    relationship.accommodation,
+
+                "category":
+                    relationship.category
+            }
+
+            for relationship in relationships
 
         ]
 
@@ -153,7 +249,10 @@ def get_school(school_id: str):
 # ============================================================
 
 @router.get("/school-search")
-def school_search(q: str):
+def school_search(
+    q: str,
+    limit: int = Query(default=20, ge=1, le=200),
+):
 
     db = SessionLocal()
 
@@ -165,7 +264,7 @@ def school_search(q: str):
 
             .filter(
                 School.name.ilike(
-                    f"%{q}%"
+                    f"%{q.strip()}%"
                 )
             )
 
@@ -173,7 +272,7 @@ def school_search(q: str):
                 School.name
             )
 
-            .limit(20)
+            .limit(limit)
 
             .all()
 
@@ -194,86 +293,6 @@ def school_search(q: str):
             }
 
             for school in schools
-
-        ]
-
-    finally:
-
-        db.close()
-
-
-# ============================================================
-# GET SCHOOLS BY SUBJECT COMBINATION
-# ============================================================
-
-@router.get("/schools/by-combination")
-def get_schools_by_combination(
-    code: str
-):
-
-    db = SessionLocal()
-
-    try:
-
-        relationships = (
-
-            db.query(SchoolCombination)
-
-            .join(
-                SchoolCombination.school
-            )
-
-            .join(
-                SchoolCombination.combination
-            )
-
-            .filter(
-                SubjectCombination.combination_code
-                == code
-            )
-
-            .all()
-
-        )
-
-
-        return [
-
-            {
-                "school_id":
-                    relationship.school.school_id,
-
-                "name":
-                    relationship.school.name,
-
-                "region":
-                    relationship.school.region,
-
-                "county":
-                    relationship.school.county,
-
-                "sub_county":
-                    relationship.school.sub_county,
-
-                # IMPORTANT:
-                # These come from the relationship,
-                # because they describe the school
-                # for this particular combination.
-
-                "cluster":
-                    relationship.cluster,
-
-                "gender":
-                    relationship.gender,
-
-                "accommodation":
-                    relationship.accommodation,
-
-                "category":
-                    relationship.category
-            }
-
-            for relationship in relationships
 
         ]
 

@@ -1,4 +1,8 @@
-from fastapi import APIRouter, Depends, HTTPException
+import json
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
 
@@ -20,10 +24,39 @@ def get_db():
         db.close()
 
 
+def _serialize_career(career: Career) -> dict:
+    aliases = []
+    if career.aliases:
+        try:
+            parsed = json.loads(career.aliases)
+            if isinstance(parsed, list):
+                aliases = parsed
+            else:
+                aliases = [str(parsed)]
+        except (TypeError, ValueError):
+            aliases = [item.strip() for item in career.aliases.split(",") if item.strip()]
+
+    return {
+        "id": career.id,
+        "name": career.name,
+        "category": career.category,
+        "pathway": career.pathway,
+        "track": career.track,
+        "aliases": aliases,
+        "description": career.description,
+        "education_level": career.education_level,
+        "work_environment": career.work_environment,
+        "fun_fact": career.fun_fact,
+        "source_url": career.source_url,
+        "last_verified": career.last_verified.isoformat() if career.last_verified else None,
+    }
+
+
 class CareerCreate(BaseModel):
     name: str
     category: str
     pathway: str | None = None
+    track: str | None = None
     description: str | None = None
     education_level: str | None = None
     work_environment: str | None = None
@@ -32,8 +65,36 @@ class CareerCreate(BaseModel):
 
 
 @router.get("/")
-def get_careers(db: Session = Depends(get_db)):
-    return db.query(Career).all()
+def get_careers(
+    q: Optional[str] = Query(default=None),
+    pathway: Optional[str] = Query(default=None),
+    track: Optional[str] = Query(default=None),
+    category: Optional[str] = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Career)
+
+    if q and q.strip():
+        term = f"%{q.strip()}%"
+        query = query.filter(
+            or_(
+                Career.name.ilike(term),
+                Career.aliases.ilike(term),
+                Career.description.ilike(term),
+            )
+        )
+
+    if pathway and pathway.strip():
+        query = query.filter(Career.pathway.ilike(f"%{pathway.strip()}%"))
+
+    if track and track.strip():
+        query = query.filter(Career.track.ilike(f"%{track.strip()}%"))
+
+    if category and category.strip():
+        query = query.filter(Career.category.ilike(f"%{category.strip()}%"))
+
+    careers = query.order_by(Career.name).all()
+    return [_serialize_career(c) for c in careers]
 
 
 @router.get("/{career_id}")
@@ -51,7 +112,7 @@ def get_career(
             detail="Career not found"
         )
 
-    return career
+    return _serialize_career(career)
 
 
 @router.post("/")
@@ -63,6 +124,7 @@ def create_career(
         name=career_data.name,
         category=career_data.category,
         pathway=career_data.pathway,
+        track=career_data.track,
         description=career_data.description,
         education_level=career_data.education_level,
         work_environment=career_data.work_environment,
@@ -74,4 +136,4 @@ def create_career(
     db.commit()
     db.refresh(career)
 
-    return career
+    return _serialize_career(career)

@@ -10,13 +10,17 @@ def get_pathways():
 
     db = SessionLocal()
 
-    pathways = (
-        db.query(SubjectCombination.pathway)
-        .distinct()
-        .order_by(SubjectCombination.pathway)
-        .all()
-    )
+    try:
+        pathways = (
+            db.query(SubjectCombination.pathway)
+            .filter(SubjectCombination.pathway.isnot(None))
+            .filter(SubjectCombination.pathway != "")
+            .distinct()
+            .order_by(SubjectCombination.pathway)
+            .all()
+        )
 
-    db.close()
+        return sorted({p[0].strip() for p in pathways if p[0] and p[0].strip()})
 
-    return [p[0] for p in pathways if p[0]]
+    finally:
+        db.close()

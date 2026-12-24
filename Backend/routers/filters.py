@@ -1,4 +1,5 @@
 from fastapi import APIRouter
+from sqlalchemy import func
 
 from database import SessionLocal
 from models import (
@@ -9,6 +10,20 @@ from models import (
 
 
 router = APIRouter()
+
+
+def _clean_distinct(rows):
+    return sorted({row[0].strip() for row in rows if row[0] and row[0].strip()})
+
+
+def _normalize_county_variants(county: str) -> list[str]:
+    normalized = " ".join(county.strip().upper().split())
+    variants = {normalized}
+    if normalized in {"HOMA BAY", "HOMABAY"}:
+        variants.update({"HOMA BAY", "HOMABAY"})
+    elif normalized in {"MURANG'A", "MURANGA"}:
+        variants.update({"MURANG'A", "MURANGA"})
+    return list(variants)
 
 
 # ============================================================
@@ -34,11 +49,7 @@ def get_counties():
             .all()
         )
 
-        return [
-            county[0]
-            for county in counties
-            if county[0]
-        ]
+        return _clean_distinct(counties)
 
     finally:
 
@@ -68,11 +79,7 @@ def get_regions():
             .all()
         )
 
-        return [
-            region[0]
-            for region in regions
-            if region[0]
-        ]
+        return _clean_distinct(regions)
 
     finally:
 
@@ -104,11 +111,7 @@ def get_clusters():
             .all()
         )
 
-        return [
-            cluster[0]
-            for cluster in clusters
-            if cluster[0]
-        ]
+        return _clean_distinct(clusters)
 
     finally:
 
@@ -128,12 +131,14 @@ def get_sub_counties(
 
     try:
 
+        variants = _normalize_county_variants(county)
+
         sub_counties = (
             db.query(
                 School.sub_county
             )
             .filter(
-                School.county == county
+                func.upper(func.trim(School.county)).in_(variants)
             )
             .filter(
                 School.sub_county.isnot(None)
@@ -145,11 +150,7 @@ def get_sub_counties(
             .all()
         )
 
-        return [
-            sub[0]
-            for sub in sub_counties
-            if sub[0]
-        ]
+        return _clean_distinct(sub_counties)
 
     finally:
 
@@ -181,11 +182,7 @@ def get_genders():
             .all()
         )
 
-        return [
-            gender[0]
-            for gender in genders
-            if gender[0]
-        ]
+        return _clean_distinct(genders)
 
     finally:
 
@@ -217,11 +214,7 @@ def get_accommodations():
             .all()
         )
 
-        return [
-            item[0]
-            for item in accommodations
-            if item[0]
-        ]
+        return _clean_distinct(accommodations)
 
     finally:
 
@@ -253,11 +246,7 @@ def get_institution_types():
             .all()
         )
 
-        return [
-            item[0]
-            for item in institution_types
-            if item[0]
-        ]
+        return _clean_distinct(institution_types)
 
     finally:
 
@@ -289,50 +278,7 @@ def get_categories():
             .all()
         )
 
-        return [
-            item[0]
-            for item in categories
-            if item[0]
-        ]
-
-    finally:
-
-        db.close()
-
-
-# ============================================================
-# PATHWAYS
-# ============================================================
-
-@router.get("/pathways")
-def get_pathways():
-
-    db = SessionLocal()
-
-    try:
-
-        pathways = (
-            db.query(
-                SubjectCombination.pathway
-            )
-            .filter(
-                SubjectCombination.pathway.isnot(None)
-            )
-            .filter(
-                SubjectCombination.pathway != ""
-            )
-            .distinct()
-            .order_by(
-                SubjectCombination.pathway
-            )
-            .all()
-        )
-
-        return [
-            pathway[0]
-            for pathway in pathways
-            if pathway[0]
-        ]
+        return _clean_distinct(categories)
 
     finally:
 
@@ -341,6 +287,7 @@ def get_pathways():
 
 # ============================================================
 # TRACKS
+# (/pathways is registered in routers/pathways.py)
 # ============================================================
 
 @router.get("/filter-tracks")
@@ -367,11 +314,7 @@ def get_filter_tracks():
             .all()
         )
 
-        return [
-            track[0]
-            for track in tracks
-            if track[0]
-        ]
+        return _clean_distinct(tracks)
 
     finally:
 

@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Query, HTTPException
+from sqlalchemy import func
 from database import SessionLocal
 from models import SubjectCombination
 
@@ -13,13 +14,16 @@ def get_tracks(pathway: str = Query(...)):
     try:
         tracks = (
             db.query(SubjectCombination.track)
-            .filter(SubjectCombination.pathway == pathway)
+            .filter(
+                func.upper(func.trim(SubjectCombination.pathway))
+                == pathway.strip().upper()
+            )
             .distinct()
             .order_by(SubjectCombination.track)
             .all()
         )
 
-        return [track[0] for track in tracks if track[0]]
+        return sorted({track[0].strip() for track in tracks if track[0] and track[0].strip()})
 
     except Exception as e:
         raise HTTPException(

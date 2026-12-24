@@ -1,6 +1,7 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Query
+from sqlalchemy import func
 from sqlalchemy.orm import joinedload
 
 from database import SessionLocal
@@ -15,6 +16,29 @@ from services.recommendation import calculate_score
 
 
 router = APIRouter()
+
+
+def _norm(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    cleaned = " ".join(value.strip().upper().split())
+    return cleaned or None
+
+
+def _county_variants(county: str) -> list[str]:
+    variants = {county}
+    if county in {"HOMA BAY", "HOMABAY"}:
+        variants.update({"HOMA BAY", "HOMABAY"})
+    elif county in {"MURANG'A", "MURANGA"}:
+        variants.update({"MURANG'A", "MURANGA"})
+    return list(variants)
+
+
+def _category_variants(category: str) -> list[str]:
+    variants = {category}
+    if category in {"INTEGRATED", "INTERGRATED"}:
+        variants.update({"INTEGRATED", "INTERGRATED"})
+    return list(variants)
 
 
 # ============================================================
@@ -42,11 +66,30 @@ def search_schools(
 
     institution_type: Optional[str] = None,
 
+    pathway: Optional[str] = None,
+
+    track: Optional[str] = None,
+
+    category: Optional[str] = None,
+
+    limit: Optional[int] = Query(default=None, ge=1, le=500),
+
 ):
 
     db = SessionLocal()
 
     try:
+
+        norm_combo_code = _norm(combination_code)
+        norm_county = _norm(county)
+        norm_sub_county = _norm(sub_county)
+        norm_cluster = _norm(cluster)
+        norm_gender = _norm(gender)
+        norm_accommodation = _norm(accommodation)
+        norm_institution_type = _norm(institution_type)
+        norm_pathway = _norm(pathway)
+        norm_track = _norm(track)
+        norm_category = _norm(category)
 
         # ----------------------------------------------------
         # LOAD SCHOOLS + RELATIONSHIPS + COMBINATIONS
@@ -68,50 +111,84 @@ def search_schools(
         # BASIC SCHOOL FILTERS
         # ----------------------------------------------------
 
-        if school_name:
+        if school_name and school_name.strip():
 
             query = query.filter(
                 School.name.ilike(
-                    f"%{school_name}%"
+                    f"%{school_name.strip()}%"
                 )
             )
 
 
-        if county:
+        if norm_county:
 
             query = query.filter(
-                School.county == county
+                func.upper(func.trim(School.county)).in_(
+                    _county_variants(norm_county)
+                )
             )
 
 
-        if sub_county:
+        if norm_sub_county:
 
             query = query.filter(
-                School.sub_county == sub_county
+                func.upper(func.trim(School.sub_county))
+                == norm_sub_county
             )
 
 
-        if institution_type:
+        if norm_institution_type:
 
             query = query.filter(
-                School.institution_type
-                == institution_type
+                func.upper(func.trim(School.institution_type))
+                == norm_institution_type
             )
+
+
+        # Narrow schools in SQL when combination_code is specified
+        if norm_combo_code:
+            matching_school_ids = (
+                db.query(SchoolCombination.school_id)
+                .join(SchoolCombination.combination)
+                .filter(
+                    func.upper(func.trim(SubjectCombination.combination_code))
+                    == norm_combo_code
+                )
+                .distinct()
+            )
+            query = query.filter(School.school_id.in_(matching_school_ids))
 
 
         schools = query.all()
 
 
         # ----------------------------------------------------
-        # SELECTED SUBJECTS
+        # SELECTED SUBJECTS (case-insensitive)
         # ----------------------------------------------------
 
         selected = {
-            subject.strip()
+            subject.strip().lower()
             for subject in subjects
             if subject.strip()
         }
 
+
+        category_filter_set = (
+            set(_category_variants(norm_category))
+            if norm_category
+            else None
+        )
+
+        combo_filter_active = bool(
+            norm_combo_code
+            or selected
+            or norm_cluster
+            or norm_gender
+            or norm_accommodation
+            or norm_pathway
+            or norm_track
+            or category_filter_set
+        )
 
         results = []
 
@@ -142,12 +219,9 @@ def search_schools(
                 # COMBINATION CODE SEARCH
                 # ============================================
 
-                if combination_code:
+                if norm_combo_code:
 
-                    if (
-                        combo.combination_code
-                        != combination_code
-                    ):
+                    if _norm(combo.combination_code) != norm_combo_code:
                         continue
 
 
@@ -159,10 +233,11 @@ def search_schools(
 
                     combo_subjects = {
 
-                        subject.strip()
+                        subject.strip().lower()
 
                         for subject
-                        in combo.combination_name.split(",")
+                        in (combo.combination_name or "").split(",")
+                        if subject.strip()
 
                     }
 
@@ -177,30 +252,39 @@ def search_schools(
                 # COMBINATION-SPECIFIC FILTERS
                 # ============================================
 
-                if cluster:
-
-                    if (
-                        relationship.cluster
-                        != cluster
-                    ):
+                if norm_pathway:
+                    combo_pathway = _norm(combo.pathway) or ""
+                    if norm_pathway not in combo_pathway:
                         continue
 
 
-                if gender:
-
-                    if (
-                        relationship.gender
-                        != gender
-                    ):
+                if norm_track:
+                    combo_track = _norm(combo.track) or ""
+                    if norm_track not in combo_track:
                         continue
 
 
-                if accommodation:
+                if norm_cluster:
 
-                    if (
-                        relationship.accommodation
-                        != accommodation
-                    ):
+                    if _norm(relationship.cluster) != norm_cluster:
+                        continue
+
+
+                if norm_gender:
+
+                    if _norm(relationship.gender) != norm_gender:
+                        continue
+
+
+                if norm_accommodation:
+
+                    if _norm(relationship.accommodation) != norm_accommodation:
+                        continue
+
+
+                if category_filter_set:
+
+                    if _norm(relationship.category) not in category_filter_set:
                         continue
 
 
@@ -241,14 +325,11 @@ def search_schools(
 
 
             # ------------------------------------------------
-            # IF A COMBINATION/SUBJECT SEARCH WAS USED,
-            # REQUIRE AT LEAST ONE MATCH
+            # IF A COMBINATION/SUBJECT/RELATIONSHIP FILTER WAS
+            # USED, REQUIRE AT LEAST ONE MATCH
             # ------------------------------------------------
 
-            if (
-                (combination_code or selected)
-                and not matching
-            ):
+            if combo_filter_active and not matching:
 
                 continue
 
@@ -312,7 +393,7 @@ def search_schools(
                     matching,
 
                 "selected_combination":
-                    combination_code,
+                    norm_combo_code,
 
                 "match_count":
                     len(matching),
@@ -335,6 +416,9 @@ def search_schools(
             reverse=True
 
         )
+
+        if limit is not None:
+            results = results[:limit]
 
 
         return results
