@@ -219,6 +219,30 @@ class TestAgentAndEndpoints(unittest.TestCase):
             self.assertIn("compare_schools", names)
             self.assertIn("get_statistics", names)
 
+    def test_chat_cors_preflight_from_local_frontend(self):
+        app = create_app(
+            school_client=SchoolAPIClient(self.school_server.url),
+            ollama_client=OllamaClient("http://127.0.0.1:1", "qwen3:8b"),
+        )
+        status, _, headers = sync_asgi_request(
+            app,
+            "OPTIONS",
+            "/chat",
+            headers={
+                "Origin": "http://localhost:8080",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type,x-session-token",
+            },
+        )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("access-control-allow-origin"), "http://localhost:8080")
+        self.assertIn("POST", headers.get("access-control-allow-methods", ""))
+        allowed_headers = headers.get("access-control-allow-headers", "").lower()
+        self.assertIn("content-type", allowed_headers)
+        self.assertIn("x-session-token", allowed_headers)
+        self.assertNotIn("access-control-allow-credentials", headers)
+
     def test_health_degraded_when_model_missing(self):
         with MockOllamaServer(models=[{"name": "other:latest"}]) as o_srv:
             app = create_app(

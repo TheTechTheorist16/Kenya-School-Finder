@@ -57,6 +57,7 @@ MAX_SESSION_COUNT = max(10, _parse_int(os.environ.get("MAX_SESSION_COUNT"), 200)
 
 _DEFAULT_CORS = ",".join([
     "https://kenya-school-finder.vercel.app",
+    "http://localhost:8080",
     "http://localhost:5173",
     "http://localhost:5500",
     "http://127.0.0.1:5500",
@@ -67,3 +68,5 @@ CORS_ORIGINS = [
     for origin in os.environ.get("CORS_ORIGINS", _DEFAULT_CORS).split(",")
     if origin.strip()
 ]
+if "http://localhost:8080" not in CORS_ORIGINS:
+    CORS_ORIGINS.append("http://localhost:8080")

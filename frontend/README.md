@@ -1,5 +1,9 @@
 # EduPath Finder
 
+## AI school guide
+
+The `/assistant` page calls the separate FastAPI AI agent. Set `VITE_AI_AGENT_URL` to its base URL; the local default is `http://127.0.0.1:8001` (see `.env.example`). The browser keeps each session token in memory and sends it with follow-up messages. Start the agent separately using the instructions in [`../ai-agent/README.md`](../ai-agent/README.md).
+
 Build a modern, polished web application called "Kenya School Finder".
 
 The goal is to help Kenyan students and parents find secondary schools based on the new senior-school pathway system.

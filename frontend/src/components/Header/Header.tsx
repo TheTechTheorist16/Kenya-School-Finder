@@ -34,6 +34,7 @@ const PRIMARY_NAV = [
 ] as const;
 
 const MORE_NAV = [
+  { to: "/assistant", label: "AI school guide" },
   { to: "/favorites", label: "Favorites" },
   { to: "/compare", label: "Compare" },
   { to: "/about", label: "About" },
@@ -42,6 +43,7 @@ const MORE_NAV = [
 
 const MOBILE_NAV = [
   { to: "/", label: "Find schools" },
+  { to: "/assistant", label: "AI school guide" },
   { to: "/search", label: "Search" },
   { to: "/careers", label: "Careers" },
   { to: "/my-schools", label: "My schools" },

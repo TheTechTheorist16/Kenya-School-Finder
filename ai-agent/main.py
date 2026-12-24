@@ -74,9 +74,9 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=CORS_ORIGINS,
-        allow_credentials=("*" not in CORS_ORIGINS),
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_credentials=False,
+        allow_methods=["POST"],
+        allow_headers=["Content-Type", "X-Session-Token"],
     )
 
     _school_client = school_client or SchoolAPIClient(
