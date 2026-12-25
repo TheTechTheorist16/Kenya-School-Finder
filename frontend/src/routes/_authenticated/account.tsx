@@ -15,6 +15,8 @@ export const Route = createFileRoute("/_authenticated/account")({
       },
       { property: "og:title", content: "Your account — Kenya School Finder" },
       { property: "og:description", content: "Your Kenya School Finder account details." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AccountPage,

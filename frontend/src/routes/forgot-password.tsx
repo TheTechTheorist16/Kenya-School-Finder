@@ -16,6 +16,8 @@ export const Route = createFileRoute("/forgot-password")({
       },
       { property: "og:title", content: "Reset your password — Kenya School Finder" },
       { property: "og:description", content: "Request a password reset link." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ForgotPasswordPage,

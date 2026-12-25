@@ -33,6 +33,8 @@ export const Route = createFileRoute("/search")({
         property: "og:description",
         content: "Find Kenyan secondary schools by name, county, gender and cluster.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SearchPage,

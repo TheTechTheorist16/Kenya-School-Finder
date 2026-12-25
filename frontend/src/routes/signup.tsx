@@ -18,6 +18,8 @@ export const Route = createFileRoute("/signup")({
       },
       { property: "og:title", content: "Create an account — Kenya School Finder" },
       { property: "og:description", content: "Create a free Kenya School Finder account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SignupPage,

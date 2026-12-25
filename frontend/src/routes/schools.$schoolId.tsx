@@ -29,6 +29,8 @@ export const Route = createFileRoute("/schools/$schoolId")({
         property: "og:description",
         content: "Location, cluster and all subject combinations offered by this Kenyan school.",
       },
+      { property: "og:type", content: "article" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: SchoolDetailsPage,
@@ -290,6 +292,10 @@ function SchoolDetailsPage() {
             )}
           </div>
         </section>
+<<<<<<< HEAD
+=======
+
+>>>>>>> 24f7434935d069a515e8491592eb9268233b6f53
         <AdvancedInsights school={school} />
       </div>
     </div>

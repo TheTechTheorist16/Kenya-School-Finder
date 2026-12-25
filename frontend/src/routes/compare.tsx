@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { titleCase } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { School } from "@/services/api";
+import { PremiumComparisonRecommendation } from "@/components/Premium/ComparisonRecommendation";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -18,6 +19,8 @@ export const Route = createFileRoute("/compare")({
       },
       { property: "og:title", content: "Compare schools — Kenya School Finder" },
       { property: "og:description", content: "Side-by-side comparison of shortlisted Kenyan schools." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ComparePage,
@@ -44,7 +47,7 @@ const ROWS: Row[] = [
 ];
 
 function ComparePage() {
-  const { compare, removeFromCompare, clearCompare } = useSearchContext();
+  const { compare, removeFromCompare, clearCompare, pathway, track, combination } = useSearchContext();
 
   if (compare.length === 0) {
     return (
@@ -79,6 +82,15 @@ function ComparePage() {
           Clear all
         </Button>
       </div>
+
+      {compare.length > 1 && (
+        <PremiumComparisonRecommendation
+          schools={compare}
+          selectedCombination={combination}
+          pathway={pathway}
+          track={track}
+        />
+      )}
 
       <div className="surface-card mt-8 overflow-x-auto">
         <table className="w-full min-w-[42rem] border-collapse text-sm">

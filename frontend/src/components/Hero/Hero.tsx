@@ -20,7 +20,7 @@ export function Hero({ onStart }: { onStart: () => void }) {
   const figures = [
     { label: "Schools", value: stats.data?.["schools"] },
     { label: "Subject combinations", value: stats.data?.["subject_combinations"] },
-    { label: "Counties", value: stats.data?.["counties"] },
+    { label: "Counties", value: 47 },
   ];
 
   return (

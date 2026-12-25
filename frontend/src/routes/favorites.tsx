@@ -15,6 +15,8 @@ export const Route = createFileRoute("/favorites")({
       },
       { property: "og:title", content: "Saved schools — Kenya School Finder" },
       { property: "og:description", content: "Your shortlist of Kenyan secondary schools." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: FavoritesPage,

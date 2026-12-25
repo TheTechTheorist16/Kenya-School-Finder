@@ -18,6 +18,8 @@ export const Route = createFileRoute("/contact")({
       },
       { property: "og:title", content: "Contact Kenya School Finder" },
       { property: "og:description", content: "Send feedback, corrections or questions to our team." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ContactPage,

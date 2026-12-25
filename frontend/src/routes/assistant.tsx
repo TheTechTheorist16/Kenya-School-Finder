@@ -14,6 +14,13 @@ export const Route = createFileRoute("/assistant")({
         content:
           "Ask the Kenya School Finder AI guide about senior schools, pathways, tracks and subject combinations.",
       },
+      { property: "og:title", content: "AI School Guide — Kenya School Finder" },
+      {
+        property: "og:description",
+        content: "Ask the school guide about Kenyan schools, pathways and subject combinations.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: AssistantPage,

@@ -46,6 +46,8 @@ export const Route = createFileRoute("/my-schools")({
         property: "og:description",
         content: "Review your selected schools and download a PDF report of your choices.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: MySchoolsPage,
