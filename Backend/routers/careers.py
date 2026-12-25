@@ -1,7 +1,9 @@
 import json
+import hmac
+import os
 from typing import Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
 from pydantic import BaseModel
@@ -14,6 +16,18 @@ router = APIRouter(
     prefix="/careers",
     tags=["Careers"]
 )
+
+CAREER_ADMIN_TOKEN = os.environ.get("CAREER_ADMIN_TOKEN", "").strip()
+
+
+def authorize_career_write(provided_token: Optional[str], expected_token: str) -> None:
+    if not expected_token:
+        raise HTTPException(
+            status_code=503,
+            detail="Career creation is disabled until an administrator token is configured.",
+        )
+    if not provided_token or not hmac.compare_digest(provided_token, expected_token):
+        raise HTTPException(status_code=403, detail="Not authorized to create career records.")
 
 
 def get_db():
@@ -118,8 +132,11 @@ def get_career(
 @router.post("/")
 def create_career(
     career_data: CareerCreate,
+    x_admin_token: Optional[str] = Header(default=None),
     db: Session = Depends(get_db)
 ):
+    authorize_career_write(x_admin_token, CAREER_ADMIN_TOKEN)
+
     career = Career(
         name=career_data.name,
         category=career_data.category,

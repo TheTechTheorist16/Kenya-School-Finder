@@ -27,6 +27,7 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as CareersIndexRouteImport } from './routes/careers.index'
 import { Route as CareersCareerIdRouteImport } from './routes/careers.$careerId'
 import { Route as SchoolsSchoolIdRouteImport } from './routes/schools.$schoolId'
+import { Route as ApiAiSplatRouteImport } from './routes/api/ai.$'
 import { Route as ApiPublicKsfSplatRouteImport } from './routes/api/public/ksf.$'
 
 const IndexRoute = IndexRouteImport.update({
@@ -118,6 +119,11 @@ const SchoolsSchoolIdRoute = SchoolsSchoolIdRouteImport.update({
   path: '/schools/$schoolId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAiSplatRoute = ApiAiSplatRouteImport.update({
+  id: '/api/ai/$',
+  path: '/api/ai/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicKsfSplatRoute = ApiPublicKsfSplatRouteImport.update({
   id: '/api/public/ksf/$',
   path: '/api/public/ksf/$',
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/careers/$careerId': typeof CareersCareerIdRoute
   '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/careers/': typeof CareersIndexRoute
+  '/api/ai/$': typeof ApiAiSplatRoute
   '/api/public/ksf/$': typeof ApiPublicKsfSplatRoute
 }
 export interface FileRoutesByTo {
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/careers/$careerId': typeof CareersCareerIdRoute
   '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/careers': typeof CareersIndexRoute
+  '/api/ai/$': typeof ApiAiSplatRoute
   '/api/public/ksf/$': typeof ApiPublicKsfSplatRoute
 }
 export interface FileRoutesById {
@@ -184,6 +192,7 @@ export interface FileRoutesById {
   '/careers/$careerId': typeof CareersCareerIdRoute
   '/schools/$schoolId': typeof SchoolsSchoolIdRoute
   '/careers/': typeof CareersIndexRoute
+  '/api/ai/$': typeof ApiAiSplatRoute
   '/api/public/ksf/$': typeof ApiPublicKsfSplatRoute
 }
 export interface FileRouteTypes {
@@ -206,6 +215,7 @@ export interface FileRouteTypes {
     | '/careers/$careerId'
     | '/schools/$schoolId'
     | '/careers/'
+    | '/api/ai/$'
     | '/api/public/ksf/$'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -226,6 +236,7 @@ export interface FileRouteTypes {
     | '/careers/$careerId'
     | '/schools/$schoolId'
     | '/careers'
+    | '/api/ai/$'
     | '/api/public/ksf/$'
   id:
     | '__root__'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/careers/$careerId'
     | '/schools/$schoolId'
     | '/careers/'
+    | '/api/ai/$'
     | '/api/public/ksf/$'
   fileRoutesById: FileRoutesById
 }
@@ -268,6 +280,7 @@ export interface RootRouteChildren {
   CareersCareerIdRoute: typeof CareersCareerIdRoute
   SchoolsSchoolIdRoute: typeof SchoolsSchoolIdRoute
   CareersIndexRoute: typeof CareersIndexRoute
+  ApiAiSplatRoute: typeof ApiAiSplatRoute
   ApiPublicKsfSplatRoute: typeof ApiPublicKsfSplatRoute
 }
 
@@ -399,6 +412,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SchoolsSchoolIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/ai/$': {
+      id: '/api/ai/$'
+      path: '/api/ai/$'
+      fullPath: '/api/ai/$'
+      preLoaderRoute: typeof ApiAiSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ksf/$': {
       id: '/api/public/ksf/$'
       path: '/api/public/ksf/$'
@@ -438,6 +458,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareersCareerIdRoute: CareersCareerIdRoute,
   SchoolsSchoolIdRoute: SchoolsSchoolIdRoute,
   CareersIndexRoute: CareersIndexRoute,
+  ApiAiSplatRoute: ApiAiSplatRoute,
   ApiPublicKsfSplatRoute: ApiPublicKsfSplatRoute,
 }
 export const routeTree = rootRouteImport

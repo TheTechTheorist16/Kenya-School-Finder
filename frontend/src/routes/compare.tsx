@@ -14,7 +14,7 @@ export const Route = createFileRoute("/compare")({
       {
         name: "description",
         content:
-          "Compare Kenyan secondary schools side by side on cluster, gender, accommodation, subject combinations and recommendation score.",
+          "Compare Kenyan secondary schools side by side on location, gender, accommodation, pathways and subject combinations.",
       },
       { property: "og:title", content: "Compare schools — Kenya School Finder" },
       { property: "og:description", content: "Side-by-side comparison of shortlisted Kenyan schools." },
@@ -41,7 +41,6 @@ const ROWS: Row[] = [
   { label: "STEM combinations", get: (s) => s.stats?.stem ?? 0, numeric: true },
   { label: "Social Sciences combinations", get: (s) => s.stats?.social ?? 0, numeric: true },
   { label: "Arts & Sports combinations", get: (s) => s.stats?.arts ?? 0, numeric: true },
-  { label: "Recommendation score", get: (s) => s.recommendation_score ?? 0, numeric: true },
 ];
 
 function ComparePage() {

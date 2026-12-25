@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from urllib.parse import urlparse
 
 from dotenv import load_dotenv
 
@@ -44,6 +45,19 @@ OLLAMA_MODEL = os.environ.get(
     "OLLAMA_MODEL",
     "qwen3:8b",
 ).strip()
+APP_ENV = os.environ.get("APP_ENV", "development").strip().lower()
+
+if APP_ENV == "production":
+    missing = [
+        name
+        for name in ("SCHOOL_API_URL", "OLLAMA_URL")
+        if not os.environ.get(name, "").strip()
+    ]
+    if missing:
+        raise ValueError(f"Production requires explicit service URL(s): {', '.join(missing)}")
+    for name, url in (("SCHOOL_API_URL", SCHOOL_API_URL), ("OLLAMA_URL", OLLAMA_URL)):
+        if urlparse(url).hostname in {"localhost", "127.0.0.1", "::1"}:
+            raise ValueError(f"Production {name} must not point to loopback.")
 
 # Optional operational tuning.
 SCHOOL_API_TIMEOUT = _parse_float(os.environ.get("SCHOOL_API_TIMEOUT"), 20.0)
@@ -70,5 +84,8 @@ CORS_ORIGINS = [
 ]
 if "http://localhost:8080" not in CORS_ORIGINS:
     CORS_ORIGINS.append("http://localhost:8080")
-if "http://192.168.100.2:8080" not in CORS_ORIGINS:
-    CORS_ORIGINS.append("http://192.168.100.2:8080")
+LAN_FRONTEND_ORIGIN = os.environ.get("LAN_FRONTEND_ORIGIN", "").strip()
+if LAN_FRONTEND_ORIGIN and LAN_FRONTEND_ORIGIN not in CORS_ORIGINS:
+    CORS_ORIGINS.append(LAN_FRONTEND_ORIGIN)
+if APP_ENV == "production" and "*" in CORS_ORIGINS:
+    raise ValueError("Production CORS_ORIGINS must use explicit origins, not a wildcard.")

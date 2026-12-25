@@ -39,7 +39,7 @@ export const Route = createFileRoute("/search")({
 });
 
 const ALL = "__all__";
-const CLUSTERS = ["C1", "C2", "C3", "C4"];
+const CLUSTERS = ["C1", "C2", "C3", "C4", "PR"];
 const PAGE_SIZE = 24;
 
 function normalizeOptions(values?: string[]) {
@@ -57,6 +57,9 @@ function SearchPage() {
   const [county, setCounty] = useState<string | null>(null);
   const [gender, setGender] = useState<string | null>(null);
   const [cluster, setCluster] = useState<string | null>(null);
+  const [accommodation, setAccommodation] = useState<string | null>(null);
+  const [pathway, setPathway] = useState<string | null>(null);
+  const [track, setTrack] = useState<string | null>(null);
   const [visible, setVisible] = useState(PAGE_SIZE);
 
   const counties = useQuery({ queryKey: ["counties"], queryFn: api.getCounties, staleTime: Infinity });
@@ -66,9 +69,25 @@ function SearchPage() {
     queryFn: api.getClusters,
     staleTime: Infinity,
   });
+  const accommodations = useQuery({
+    queryKey: ["accommodations"],
+    queryFn: api.getAccommodations,
+    staleTime: Infinity,
+  });
+  const pathways = useQuery({
+    queryKey: ["pathways"],
+    queryFn: api.getPathways,
+    staleTime: Infinity,
+  });
+  const tracks = useQuery({
+    queryKey: ["search-tracks", pathway],
+    queryFn: () => api.getTracks(pathway ?? ""),
+    enabled: Boolean(pathway),
+    staleTime: Infinity,
+  });
 
   const clusterOptions = useMemo(() => {
-    const fromApi = normalizeOptions(clustersQuery.data).filter((c) => /^C[1-4]$/i.test(c));
+    const fromApi = normalizeOptions(clustersQuery.data).filter((c) => /^(?:C[1-4]|PR)$/i.test(c));
     return fromApi.length > 0 ? fromApi : CLUSTERS;
   }, [clustersQuery.data]);
 
@@ -78,11 +97,16 @@ function SearchPage() {
       county,
       gender,
       cluster,
+      accommodation,
+      pathway,
+      track,
     }),
-    [submittedName, county, gender, cluster],
+    [submittedName, county, gender, cluster, accommodation, pathway, track],
   );
 
-  const hasCriteria = Boolean(params.school_name || county || gender || cluster);
+  const hasCriteria = Boolean(
+    params.school_name || county || gender || cluster || accommodation || pathway || track,
+  );
 
   const results = useQuery({
     queryKey: ["school-search", params],
@@ -92,7 +116,10 @@ function SearchPage() {
     placeholderData: keepPreviousData,
   });
 
-  const schools: School[] = results.data ?? [];
+  const schools: School[] = useMemo(
+    () => [...(results.data ?? [])].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? "")),
+    [results.data],
+  );
 
   const reset = () => {
     setName("");
@@ -100,18 +127,30 @@ function SearchPage() {
     setCounty(null);
     setGender(null);
     setCluster(null);
+    setAccommodation(null);
+    setPathway(null);
+    setTrack(null);
     setVisible(PAGE_SIZE);
   };
 
-  const activeCount = [params.school_name, county, gender, cluster].filter(Boolean).length;
+  const activeCount = [
+    params.school_name,
+    county,
+    gender,
+    cluster,
+    accommodation,
+    pathway,
+    track,
+  ].filter(Boolean).length;
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
       <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Direct search</p>
       <h1 className="mt-3 font-display text-3xl font-bold sm:text-4xl">Search schools</h1>
       <p className="mt-3 max-w-2xl text-muted-foreground">
-        Look up a school by name, or filter by county, gender and cluster. Combine filters to narrow
-        the list. The pathway wizard on the homepage still works exactly as before.
+        Look up a school by name, or filter by county, pathway, track, gender, accommodation and
+        cluster. Combine filters to narrow the list. The pathway wizard on the homepage still works
+        exactly as before.
       </p>
 
       <form
@@ -122,7 +161,7 @@ function SearchPage() {
           setVisible(PAGE_SIZE);
         }}
       >
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <div>
             <Label htmlFor="search-name" className="mb-1.5 block text-sm font-medium">
               School name
@@ -173,6 +212,38 @@ function SearchPage() {
               setVisible(PAGE_SIZE);
             }}
           />
+          <SearchSelect
+            id="search-accommodation"
+            label="Accommodation"
+            value={accommodation}
+            options={normalizeOptions(accommodations.data)}
+            onChange={(v) => {
+              setAccommodation(v);
+              setVisible(PAGE_SIZE);
+            }}
+          />
+          <SearchSelect
+            id="search-pathway"
+            label="Pathway"
+            value={pathway}
+            options={normalizeOptions(pathways.data)}
+            onChange={(v) => {
+              setPathway(v);
+              setTrack(null);
+              setVisible(PAGE_SIZE);
+            }}
+          />
+          <SearchSelect
+            id="search-track"
+            label="Track"
+            value={track}
+            options={normalizeOptions(tracks.data)}
+            disabled={!pathway || tracks.isPending}
+            onChange={(v) => {
+              setTrack(v);
+              setVisible(PAGE_SIZE);
+            }}
+          />
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -196,7 +267,7 @@ function SearchPage() {
         {!hasCriteria ? (
           <EmptyState
             title="Start your search"
-            description="Type part of a school name or pick a county, gender or cluster to see matching schools."
+            description="Type part of a school name or choose a county, pathway, track, gender, accommodation or cluster to find matching schools."
             icon={<SearchIcon className="size-6" aria-hidden="true" />}
           />
         ) : results.isError ? (
@@ -246,6 +317,7 @@ function SearchSelect({
   value,
   options,
   onChange,
+  disabled = false,
   transform = titleCase,
 }: {
   id: string;
@@ -253,6 +325,7 @@ function SearchSelect({
   value: string | null;
   options: string[];
   onChange: (value: string | null) => void;
+  disabled?: boolean;
   transform?: (value: string) => string;
 }) {
   return (
@@ -260,7 +333,11 @@ function SearchSelect({
       <Label htmlFor={id} className="mb-1.5 block text-sm font-medium">
         {label}
       </Label>
-      <Select value={value ?? ALL} onValueChange={(v) => onChange(v === ALL ? null : v)}>
+      <Select
+        value={value ?? ALL}
+        onValueChange={(v) => onChange(v === ALL ? null : v)}
+        disabled={disabled}
+      >
         <SelectTrigger id={id} className="h-11 w-full rounded-xl">
           <SelectValue placeholder={`Any ${label.toLowerCase()}`} />
         </SelectTrigger>

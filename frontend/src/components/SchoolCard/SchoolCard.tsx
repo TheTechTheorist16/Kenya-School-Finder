@@ -1,34 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { Building2, Heart, MapPin, Scale, Sparkles, Users } from "lucide-react";
+import { Building2, Heart, MapPin, Scale, Users } from "lucide-react";
 import type { School } from "@/services/api";
 import { useSearchContext } from "@/context/SearchContext";
-import { clampScore, titleCase } from "@/lib/format";
+import { titleCase } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { SelectSchoolButton } from "@/components/SelectSchoolButton/SelectSchoolButton";
-
-export function ScoreMeter({ score, label = "Recommendation score" }: { score: number; label?: string }) {
-  const value = clampScore(score);
-  const tone = value >= 60 ? "bg-success" : value >= 35 ? "bg-primary" : "bg-warm";
-  return (
-    <div>
-      <div className="mb-1.5 flex items-center justify-between text-xs">
-        <span className="font-medium text-muted-foreground">{label}</span>
-        <span className="font-display font-bold">{value}/100</span>
-      </div>
-      <div
-        className="h-2 w-full overflow-hidden rounded-full bg-secondary"
-        role="progressbar"
-        aria-valuenow={value}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={label}
-      >
-        <div className={cn("h-full rounded-full transition-all", tone)} style={{ width: `${value}%` }} />
-      </div>
-    </div>
-  );
-}
 
 export function Meta({ icon: Icon, children }: { icon: typeof MapPin; children: React.ReactNode }) {
   return (
@@ -51,7 +28,7 @@ export function Tag({ children, tone = "default" }: { children: React.ReactNode;
   );
 }
 
-export function SchoolCard({ school, recommended = false }: { school: School; recommended?: boolean }) {
+export function SchoolCard({ school }: { school: School }) {
   const { isFavorite, toggleFavorite, isComparing, toggleCompare } = useSearchContext();
   const favorite = isFavorite(school.school_id);
   const comparing = isComparing(school.school_id);
@@ -62,17 +39,8 @@ export function SchoolCard({ school, recommended = false }: { school: School; re
 
   return (
     <article
-      className={cn(
-        "surface-card flex h-full flex-col gap-4 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]",
-        recommended && "ring-2 ring-success/50",
-      )}
+      className="surface-card flex h-full flex-col gap-4 p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]"
     >
-      {recommended && (
-        <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-success-foreground">
-          <Sparkles className="size-3.5" aria-hidden="true" />
-          Recommended school
-        </p>
-      )}
 
       <div className="flex items-start justify-between gap-3">
         <h3 className="font-display text-base font-bold leading-snug">{titleCase(school.name)}</h3>
@@ -117,8 +85,6 @@ export function SchoolCard({ school, recommended = false }: { school: School; re
           </>
         )}
       </div>
-
-      <ScoreMeter score={school.recommendation_score ?? 0} />
 
       <div className="mt-auto flex flex-wrap gap-2 pt-1">
         <Button asChild className="h-11 flex-1 rounded-xl">

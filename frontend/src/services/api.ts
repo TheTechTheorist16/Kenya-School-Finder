@@ -2,16 +2,16 @@ import axios from "axios";
 
 /**
  * Centralized API service for the Kenya School Finder FastAPI backend.
- * Change API_BASE_URL (or VITE_API_BASE_URL) in one place to repoint the app.
+ * Browser requests always use the same-origin proxy. SSR may use a private
+ * server-side KSF_API_BASE_URL without putting that address in the client bundle.
  */
-export const UPSTREAM_API_URL =
-  (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ??
-  "https://kenya-school-finder-api1.onrender.com";
+const UPSTREAM_API_URL =
+  process.env["KSF_API_BASE_URL"] ?? "https://kenya-school-finder-api1.onrender.com";
 
 /**
  * Browser requests go through the same-origin proxy at /api/public/ksf because
  * the upstream FastAPI service does not return CORS headers. Server-side calls
- * hit the upstream directly.
+ * use the server-only upstream address.
  */
 export const API_BASE_URL =
   typeof window === "undefined" ? UPSTREAM_API_URL : "/api/public/ksf";
@@ -85,6 +85,8 @@ export type SearchFilters = {
   gender?: string | null;
   accommodation?: string | null;
   institution_type?: string | null;
+  pathway?: string | null;
+  track?: string | null;
 };
 
 /** Strip empty values so we never send blank query params to the API. */

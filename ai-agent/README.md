@@ -17,6 +17,7 @@ flowchart LR
 
 - **Zero extra runtime dependencies**: uses Python's standard library (`urllib.request`, `asyncio.to_thread`) for both Ollama and School API HTTP calls. Only `fastapi`, `uvicorn`, `pydantic`, and `python-dotenv` are required.
 - **Strict grounding**: Qwen3 is instructed to retrieve data via tools before answering factual questions, ask clarifying questions for vague requests, surface ambiguous school matches, and explicitly state when data (such as school fees, cutoffs, sub-counties, or unseeded careers) is unavailable.
+- School-search tool results are alphabetized and omit heuristic recommendation scores and aggregate stats. Answers should lead with verified names, available locations and matching subject combinations.
 - **Qwen3 compatibility**: Supports `think` mode toggle (`OLLAMA_THINK=false` by default for fast tool calling), automatically retries without `think` on older Ollama versions, strips `<think>...</think>` blocks, and handles both structured `tool_calls` and XML `<tool_call>` fallback.
 
 ## Requirements
@@ -45,7 +46,7 @@ cp .env.example .env
 
 | Variable | Default | Description |
 |---|---|---|
-| `SCHOOL_API_URL` | `https://kenya-school-finder-api1.onrender.com` | Base URL of the Kenya School Finder API (`http://127.0.0.1:8000` for local backend). |
+| `SCHOOL_API_URL` | Remote API in code fallback; local `.env.example` uses `http://127.0.0.1:8000` | Base URL of the Kenya School Finder API. Production must set a private or otherwise routable backend URL. |
 | `OLLAMA_URL` | `http://localhost:11434` | Base URL of the Ollama server. |
 | `OLLAMA_MODEL` | `qwen3:8b` | Ollama model name. |
 | `SCHOOL_API_TIMEOUT` | `20` | HTTP timeout (seconds) for School API calls. |
@@ -56,6 +57,7 @@ cp .env.example .env
 | `MAX_HISTORY_MESSAGES` | `20` | Max stored messages retained per session. |
 | `MAX_SESSION_COUNT` | `200` | Max active in-memory sessions (LRU eviction). |
 | `CORS_ORIGINS` | Vercel + localhost origins | Comma-separated allowed CORS origins. |
+| `LAN_FRONTEND_ORIGIN` | Empty | Optional exact local network frontend origin, such as `http://192.168.x.x:8080`; no LAN address is baked into production code. |
 
 ## Running the Service
 

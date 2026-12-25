@@ -26,8 +26,15 @@ def _norm_clean(value: Optional[str]) -> Optional[str]:
     return cleaned or None
 
 
-def _county_variants(county: str) -> list[str]:
+def _normalize_county(county: Optional[str]) -> Optional[str]:
     norm = _norm_upper(county) or ""
+    if norm.endswith(" COUNTY"):
+        norm = norm[: -len(" COUNTY")].strip()
+    return norm or None
+
+
+def _county_variants(county: str) -> list[str]:
+    norm = _normalize_county(county) or ""
     if norm in {"HOMA BAY", "HOMABAY"}:
         return ["HOMA BAY", "HOMABAY"]
     if norm in {"MURANG'A", "MURANGA"}:
@@ -66,10 +73,6 @@ def _summarize_school_row(school: dict[str, Any], combo_preview_limit: int = 5) 
         "institution_type": _norm_clean(school.get("institution_type")),
         "disability_type": _norm_clean(school.get("disability_type")),
     }
-    if "stats" in school and isinstance(school["stats"], dict):
-        summary["stats"] = school["stats"]
-    if "recommendation_score" in school:
-        summary["recommendation_score"] = school["recommendation_score"]
     if "match_count" in school:
         summary["match_count"] = school["match_count"]
     if combos:
@@ -79,9 +82,6 @@ def _summarize_school_row(school: dict[str, Any], combo_preview_limit: int = 5) 
                 "name": c.get("name"),
                 "pathway": c.get("pathway"),
                 "track": c.get("track"),
-                "cluster": _norm_clean(c.get("cluster")),
-                "gender": _norm_clean(c.get("gender")),
-                "accommodation": _norm_clean(c.get("accommodation")),
             }
             for c in combos[:combo_preview_limit]
         ]
@@ -104,7 +104,9 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "Supports filtering by school name, county, sub-county, cluster (C1-C4, PR), "
                 "gender (BOYS, GIRLS, MIXED), accommodation (BOARDING, DAY, HYBRID), "
                 "category (REGULAR, SNE, INTEGRATED), pathway, track, subject combination code, "
-                "or list of required subjects."
+                "or list of required subjects. For pathway searches, present matching school names, "
+                "locations and verified subject combinations first. Cluster codes and recommendation "
+                "scores are not academic-performance rankings."
             ),
             "parameters": {
                 "type": "object",
@@ -369,7 +371,7 @@ async def _resolve_school_identifier(
 
 async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> dict[str, Any]:
     school_name = _norm_clean(args.get("school_name"))
-    county = _norm_upper(args.get("county"))
+    county = _normalize_county(args.get("county"))
     sub_county = _norm_clean(args.get("sub_county"))
     combination_code = _norm_upper(args.get("combination_code"))
     pathway = _norm_upper(args.get("pathway"))
@@ -416,6 +418,8 @@ async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> 
             params["sub_county"] = sub_county
         if combination_code:
             params["combination_code"] = combination_code
+        if pathway:
+            params["pathway"] = pathway
         if subjects:
             params["subjects"] = subjects
         if cluster:
@@ -460,7 +464,7 @@ async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> 
             school["match_count"] = len(narrowed)
         filtered.append(school)
 
-    filtered.sort(key=lambda s: s.get("recommendation_score") or 0, reverse=True)
+    filtered.sort(key=lambda s: (_norm_upper(s.get("name")) or "", str(s.get("school_id") or "")))
     total = len(filtered)
 
     notes: list[str] = []
@@ -479,7 +483,10 @@ async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> 
             "If the county name might be misspelled, check get_counties_and_regions."
         )
     if total > limit:
-        notes.append(f"Showing top {limit} of {total} matching schools sorted by recommendation_score.")
+        notes.append(
+            f"Showing the first {limit} of {total} matching schools in alphabetical order. "
+            "More matching schools are available."
+        )
 
     return {
         "ok": True,

@@ -27,12 +27,8 @@ export function Results() {
 
   const schools: School[] = useMemo(() => {
     const list = schoolsQuery.data ?? [];
-    return [...list].sort(
-      (a, b) => (b.recommendation_score ?? 0) - (a.recommendation_score ?? 0),
-    );
+    return [...list].sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
   }, [schoolsQuery.data]);
-
-  const [top, ...rest] = schools;
 
   return (
     <section aria-labelledby="results-heading" className="fade-up">
@@ -75,12 +71,10 @@ export function Results() {
       ) : (
         <>
           <p className="mb-4 text-sm text-muted-foreground" role="status">
-            {schools.length} school{schools.length === 1 ? "" : "s"} found · ranked by recommendation
-            score
+            {schools.length} school{schools.length === 1 ? "" : "s"} found · ordered by name
           </p>
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-            {top && <SchoolCard school={top} recommended />}
-            {rest.map((school) => (
+            {schools.map((school) => (
               <SchoolCard key={school.school_id} school={school} />
             ))}
           </div>

@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState, ErrorState } from "@/components/common/States";
-import { ScoreMeter } from "@/components/SchoolCard/SchoolCard";
 import { SelectSchoolButton } from "@/components/SelectSchoolButton/SelectSchoolButton";
+import { AdvancedInsights } from "@/components/Premium/AdvancedInsights";
 
 export const Route = createFileRoute("/schools/$schoolId")({
   head: () => ({
@@ -196,11 +196,6 @@ function SchoolDetailsPage() {
             <StatCard label="Arts & Sports" value={stats?.arts ?? 0} tone="warm" />
             <StatCard label="Total combinations" value={stats?.total ?? 0} tone="default" />
           </div>
-          {typeof school.recommendation_score === "number" && (
-            <div className="surface-card mt-4 p-5">
-              <ScoreMeter score={school.recommendation_score} />
-            </div>
-          )}
         </section>
 
         <section aria-labelledby="combinations-heading" className="mt-12">
@@ -295,6 +290,7 @@ function SchoolDetailsPage() {
             )}
           </div>
         </section>
+        <AdvancedInsights school={school} />
       </div>
     </div>
   );

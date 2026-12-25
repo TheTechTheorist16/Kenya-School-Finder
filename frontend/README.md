@@ -2,7 +2,7 @@
 
 ## AI school guide
 
-The `/assistant` page calls the separate FastAPI AI agent. Set `VITE_AI_AGENT_URL` to its base URL; the local default is `http://127.0.0.1:8001` (see `.env.example`). The browser keeps each session token in memory and sends it with follow-up messages. Start the agent separately using the instructions in [`../ai-agent/README.md`](../ai-agent/README.md).
+The `/assistant` page calls the same-origin `/api/ai` route. Vite proxies it to the local agent at `http://127.0.0.1:8001` during development; the production TanStack Start server proxies it to the server-only `AI_AGENT_BASE_URL`. The browser keeps each session token in memory and sends it with follow-up messages. Start the agent separately using the instructions in [`../ai-agent/README.md`](../ai-agent/README.md).
 
 Build a modern, polished web application called "Kenya School Finder".
 
@@ -594,11 +594,9 @@ Continue developing this project in the [Lovable editor](https://lovable.dev/pro
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+The current frontend uses Bun and TanStack Start. Configure Supabase and the school-data server proxy in `.env` using `.env.example` as a reference; do not copy over an existing `.env`. The AI development proxy target is set in `vite.config.ts`; production uses the hosting runtime's `AI_AGENT_BASE_URL` setting.
 
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+```powershell
+bun install --frozen-lockfile
+bun run dev -- --host 0.0.0.0 --port 8080
 ```

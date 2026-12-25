@@ -1,0 +1,93 @@
+import { createFileRoute } from "@tanstack/react-router";
+
+const ALLOWED_METHODS = ["GET", "POST", "DELETE"] as const;
+const FORWARDED_HEADERS = ["accept", "content-type", "x-session-token"] as const;
+
+async function proxy({
+  request,
+  params,
+}: {
+  request: Request;
+  params: { _splat?: string };
+}): Promise<Response> {
+  const method = request.method.toUpperCase();
+  if (!ALLOWED_METHODS.includes(method as (typeof ALLOWED_METHODS)[number])) {
+    return new Response(JSON.stringify({ detail: "Method not allowed" }), {
+      status: 405,
+      headers: { Allow: ALLOWED_METHODS.join(", "), "Content-Type": "application/json" },
+    });
+  }
+
+  const base = process.env["AI_AGENT_BASE_URL"]?.trim();
+  if (!base) {
+    return new Response(JSON.stringify({ detail: "AI service is not configured on the server." }), {
+      status: 503,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+
+  const path = params._splat ?? "";
+  if (path.split("/").some((part) => part === "." || part === "..")) {
+    return new Response(JSON.stringify({ detail: "Invalid AI service path." }), {
+      status: 400,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+
+  const incomingUrl = new URL(request.url);
+  let target: URL;
+  try {
+    target = new URL(path, `${base.replace(/\/+$/, "")}/`);
+    target.search = incomingUrl.search;
+  } catch {
+    return new Response(JSON.stringify({ detail: "AI service configuration is invalid." }), {
+      status: 500,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+
+  const headers = new Headers();
+  for (const name of FORWARDED_HEADERS) {
+    const value = request.headers.get(name);
+    if (value) headers.set(name, value);
+  }
+
+  try {
+    const init: RequestInit = {
+      method,
+      headers,
+      signal: request.signal,
+    };
+    if (method !== "GET" && method !== "HEAD") {
+      init.body = await request.arrayBuffer();
+    }
+    const upstream = await fetch(target, init);
+
+    const responseHeaders = new Headers({ "Cache-Control": "no-store" });
+    for (const name of ["content-type", "retry-after", "x-request-id"]) {
+      const value = upstream.headers.get(name);
+      if (value) responseHeaders.set(name, value);
+    }
+
+    return new Response(upstream.body, {
+      status: upstream.status,
+      statusText: upstream.statusText,
+      headers: responseHeaders,
+    });
+  } catch {
+    return new Response(JSON.stringify({ detail: "AI service is unavailable." }), {
+      status: 502,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
+}
+
+export const Route = createFileRoute("/api/ai/$")({
+  server: {
+    handlers: {
+      GET: proxy,
+      POST: proxy,
+      DELETE: proxy,
+    },
+  },
+});

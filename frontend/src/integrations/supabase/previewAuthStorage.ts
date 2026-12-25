@@ -71,7 +71,8 @@ export function brokeredPreviewStorage(): PreviewAuthStorage | undefined {
 
   // Post only to the real editor ancestor, validated as a Lovable origin, so the
   // session token can never reach an untrusted embedder.
-  const dev = host.endsWith('.lovableproject-dev.com') || host.endsWith('.gpt-eng.com');
+  const dev = import.meta.env.DEV &&
+    (host.endsWith('.lovableproject-dev.com') || host.endsWith('.gpt-eng.com'));
   const EDITOR = dev
     ? /^https:\/\/([a-z0-9-]+\.)*(lovable\.dev|gptengineer\.app)$|^http:\/\/localhost:3000$/
     : /^https:\/\/([a-z0-9-]+\.)*(lovable\.dev|gptengineer\.app)$/;

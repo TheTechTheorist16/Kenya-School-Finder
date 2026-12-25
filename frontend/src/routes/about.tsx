@@ -40,7 +40,7 @@ const FLOW = [
   {
     icon: Search,
     title: "Schools",
-    body: "We then list every school that offers that combination, ranked with a recommendation score you can filter and compare.",
+    body: "We then list schools with verified records for that combination. Compare the available location, accommodation, gender and subject-combination details side by side.",
   },
 ];
 

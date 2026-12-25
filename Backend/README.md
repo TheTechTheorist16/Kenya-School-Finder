@@ -33,6 +33,14 @@ Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`.
 - `GET /careers/`, `GET /careers/{career_id}`, `POST /careers/` — Career records (supports optional `q`, `pathway`, `track`, `category` filters on `GET /careers/`).
 - `GET /statistics` — Aggregate database counts (`schools`, `subject_combinations`, `counties`, `clusters`, `subjects`).
 
+## Configuration and deployment
+
+`DATABASE_URL` may be set in the process environment; it defaults to `sqlite:///./schools.db` relative to the backend working directory. For production SQLite, use a persistent mounted volume and set the URL to that file. `BACKEND_CORS_ORIGINS` is a comma-separated allowlist; methods are limited to GET and POST and credentials are disabled. The frontend normally calls this API through its same-origin proxy.
+
+`POST /careers/` is disabled unless a server-only `CAREER_ADMIN_TOKEN` is configured and supplied with `X-Admin-Token`. Keep this value out of frontend environment variables and source control.
+
+`GET /health` executes a simple database query and returns 503 when the database is unavailable. Read-only backend tests can be run with `python -m unittest discover -s tests -p "test_*.py" -v` from this directory.
+
 ## Recent Fixes
 
 - Fixed FastAPI route shadowing by placing `GET /schools/by-combination` before `GET /schools/{school_id}`.

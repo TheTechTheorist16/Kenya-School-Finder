@@ -28,10 +28,7 @@ const SUGGESTIONS = [
   "What subject combinations are available in STEM?",
 ];
 
-const AI_AGENT_URL = (import.meta.env["VITE_AI_AGENT_URL"] || "http://127.0.0.1:8001").replace(
-  /\/+$/,
-  "",
-);
+const AI_API_BASE = "/api/ai";
 
 async function requestAssistantReply(
   message: string,
@@ -45,14 +42,14 @@ async function requestAssistantReply(
 
   let response: Response;
   try {
-    response = await fetch(`${AI_AGENT_URL}/chat`, {
+    response = await fetch(`${AI_API_BASE}/chat`, {
       method: "POST",
       headers,
       body: JSON.stringify(body),
     });
   } catch {
     throw new Error(
-      `Could not connect to the AI guide at ${AI_AGENT_URL}. Check that the AI agent is running.`,
+      "Could not connect to the AI guide. Check the service connection and try again.",
     );
   }
 
@@ -80,7 +77,7 @@ async function requestAssistantReply(
 async function deleteAssistantSession(session: ChatSession | null) {
   if (!session) return;
   try {
-    await fetch(`${AI_AGENT_URL}/conversations/${encodeURIComponent(session.id)}`, {
+    await fetch(`${AI_API_BASE}/conversations/${encodeURIComponent(session.id)}`, {
       method: "DELETE",
       headers: { "X-Session-Token": session.token },
     });
