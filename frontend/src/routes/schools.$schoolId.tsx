@@ -292,10 +292,6 @@ function SchoolDetailsPage() {
             )}
           </div>
         </section>
-<<<<<<< HEAD
-=======
-
->>>>>>> 24f7434935d069a515e8491592eb9268233b6f53
         <AdvancedInsights school={school} />
       </div>
     </div>
