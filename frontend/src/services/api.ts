@@ -90,10 +90,18 @@ export type SearchFilters = {
 };
 
 /** Strip empty values so we never send blank query params to the API. */
-function clean(params: Record<string, unknown>) {
-  return Object.fromEntries(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== ""),
-  );
+export function cleanSearchParams(params: Record<string, unknown>) {
+  const cleaned: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(params)) {
+    const normalized =
+      key === "school_name" && typeof value === "string"
+        ? value.trim().replace(/\s+/g, " ")
+        : value;
+    if (normalized !== undefined && normalized !== null && normalized !== "") {
+      cleaned[key] = normalized;
+    }
+  }
+  return cleaned;
 }
 
 export const api = {
@@ -121,7 +129,7 @@ export const api = {
   getStatistics: async (): Promise<Record<string, number>> => (await http.get("/statistics")).data,
 
   searchSchools: async (filters: SearchFilters): Promise<School[]> =>
-    (await http.get("/search", { params: clean(filters) })).data,
+    (await http.get("/search", { params: cleanSearchParams(filters) })).data,
 
   getSchool: async (schoolId: string): Promise<SchoolDetail> =>
     (await http.get(`/schools/${schoolId}`)).data,

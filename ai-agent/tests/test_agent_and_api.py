@@ -202,6 +202,8 @@ class TestAgentAndEndpoints(unittest.TestCase):
             status, body, _ = sync_asgi_request(app, "GET", "/health")
             self.assertEqual(status, 200)
             self.assertEqual(body["status"], "healthy")
+            self.assertNotIn("ollama_url", body)
+            self.assertNotIn("school_api_url", body)
             self.assertEqual(body["model"], "qwen3:8b")
 
             status, body, _ = sync_asgi_request(
@@ -211,6 +213,8 @@ class TestAgentAndEndpoints(unittest.TestCase):
             self.assertEqual(body["status"], "healthy")
             self.assertTrue(body["dependencies"]["ollama"]["model_available"])
             self.assertTrue(body["dependencies"]["school_api"]["reachable"])
+            self.assertNotIn("url", body["dependencies"]["ollama"])
+            self.assertNotIn("url", body["dependencies"]["school_api"])
 
             status, body, _ = sync_asgi_request(app, "GET", "/tools")
             self.assertEqual(status, 200)

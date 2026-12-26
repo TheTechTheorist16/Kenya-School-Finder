@@ -41,6 +41,8 @@ Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`.
 
 `GET /health` executes a simple database query and returns 503 when the database is unavailable. Read-only backend tests can be run with `python -m unittest discover -s tests -p "test_*.py" -v` from this directory.
 
+School-name search folds case and whitespace in both the query and stored name. Search results are returned alphabetically; the legacy `recommendation_score` field remains for response compatibility but must not be interpreted as school quality or used to rank results.
+
 ## Recent Fixes
 
 - Fixed FastAPI route shadowing by placing `GET /schools/by-combination` before `GET /schools/{school_id}`.
@@ -60,3 +62,13 @@ Interactive OpenAPI docs: `http://127.0.0.1:8000/docs`.
 ## Running with the AI Agent
 
 See [`../ai-agent/README.md`](../ai-agent/README.md) for configuring `SCHOOL_API_URL=http://127.0.0.1:8000` to connect the Qwen3/Ollama agent to this backend.
+
+## Safe KEMIS staging refresh
+
+The non-destructive public-source importer is `kemis_staging_import.py`. From this directory, run:
+
+```bash
+python kemis_staging_import.py
+```
+
+It writes raw response snapshots and staged records to `backend/staging/kemis-staging.sqlite3`, and writes its validation report to `backend/staging/kemis-validation-report.md`. It opens `schools.db` read-only for reconciliation and never promotes staged data. Responses are cached for 24 hours; add `--refresh` to fetch them again. Do not use the legacy `import_kemis_schools.py` when a staging-only refresh is intended.

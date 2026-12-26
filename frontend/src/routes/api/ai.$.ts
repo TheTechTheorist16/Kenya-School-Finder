@@ -63,6 +63,18 @@ async function proxy({
     }
     const upstream = await fetch(target, init);
 
+    if (upstream.status >= 500) {
+      const retryAfter = upstream.headers.get("retry-after");
+      return new Response(JSON.stringify({ detail: "AI service is temporarily unavailable." }), {
+        status: upstream.status,
+        headers: {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          ...(retryAfter ? { "Retry-After": retryAfter } : {}),
+        },
+      });
+    }
+
     const responseHeaders = new Headers({ "Cache-Control": "no-store" });
     for (const name of ["content-type", "retry-after", "x-request-id"]) {
       const value = upstream.headers.get(name);
@@ -74,7 +86,8 @@ async function proxy({
       statusText: upstream.statusText,
       headers: responseHeaders,
     });
-  } catch {
+  } catch (error) {
+    console.error("[AI proxy] Request to the upstream AI service failed.", error);
     return new Response(JSON.stringify({ detail: "AI service is unavailable." }), {
       status: 502,
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },

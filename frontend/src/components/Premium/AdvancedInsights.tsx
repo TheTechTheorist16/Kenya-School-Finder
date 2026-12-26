@@ -18,19 +18,21 @@ function groupBy(list: Combination[], key: (c: Combination) => string) {
   return [...map.entries()].sort((a, b) => b[1].length - a[1].length);
 }
 
-function Bar({ label, value, total }: { label: string; value: number; total: number }) {
-  const pct = total > 0 ? Math.round((value / total) * 100) : 0;
+function Bar({ label, value, total }: { label: string; value: number | null; total: number | null }) {
+  const pct = value !== null && total !== null && total > 0 ? Math.round((value / total) * 100) : null;
   return (
     <div>
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="font-medium">{label}</span>
         <span className="text-muted-foreground">
-          {value} · {pct}%
+          {value === null ? "Not available" : pct === null ? value : `${value} · ${pct}%`}
         </span>
       </div>
-      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-      </div>
+      {pct !== null && (
+        <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+        </div>
+      )}
     </div>
   );
 }
@@ -67,7 +69,11 @@ function InsightsContent({ school }: { school: SchoolDetail }) {
   ]);
 
   const stats = school.stats;
-  const total = stats?.total ?? combinations.length;
+  const total = stats?.total ?? school.combinations?.length ?? null;
+  const countPathway = (term: string) =>
+    school.combinations
+      ? school.combinations.filter((combination) => combination.pathway.toLowerCase().includes(term)).length
+      : null;
 
   return (
     <div className="space-y-8">
@@ -80,11 +86,11 @@ function InsightsContent({ school }: { school: SchoolDetail }) {
           Pathway analysis
         </h3>
         <div className="surface-card mt-3 space-y-4 p-5">
-          <Bar label="STEM" value={stats?.stem ?? 0} total={total} />
-          <Bar label="Social Sciences" value={stats?.social ?? 0} total={total} />
-          <Bar label="Arts & Sports Science" value={stats?.arts ?? 0} total={total} />
+          <Bar label="STEM" value={stats?.stem ?? countPathway("stem")} total={total} />
+          <Bar label="Social Sciences" value={stats?.social ?? countPathway("social")} total={total} />
+          <Bar label="Arts & Sports Science" value={stats?.arts ?? countPathway("arts")} total={total} />
           <p className="border-t border-border pt-3 text-sm text-muted-foreground">
-            {total} combinations on record for this school.
+            {total === null ? "Total combination count is not available." : `${total} combinations on record for this school.`}
           </p>
         </div>
       </section>

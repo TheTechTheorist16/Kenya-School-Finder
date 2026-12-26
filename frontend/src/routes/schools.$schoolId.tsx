@@ -193,10 +193,10 @@ function SchoolDetailsPage() {
             Combination offering
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="STEM" value={stats?.stem ?? 0} tone="primary" />
-            <StatCard label="Social Sciences" value={stats?.social ?? 0} tone="success" />
-            <StatCard label="Arts & Sports" value={stats?.arts ?? 0} tone="warm" />
-            <StatCard label="Total combinations" value={stats?.total ?? 0} tone="default" />
+            <StatCard label="STEM" value={stats?.stem ?? null} tone="primary" />
+            <StatCard label="Social Sciences" value={stats?.social ?? null} tone="success" />
+            <StatCard label="Arts & Sports" value={stats?.arts ?? null} tone="warm" />
+            <StatCard label="Total combinations" value={stats?.total ?? null} tone="default" />
           </div>
         </section>
 
@@ -207,7 +207,9 @@ function SchoolDetailsPage() {
                 Subject combinations offered
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                {school.combinations?.length ?? 0} combinations on record.
+                {school.combinations
+                  ? `${school.combinations.length} combinations on record.`
+                  : "Combination count is not available for this school."}
               </p>
             </div>
             <div className="w-full sm:max-w-xs">
@@ -236,11 +238,13 @@ function SchoolDetailsPage() {
           <div className="mt-5">
             {combinations.length === 0 ? (
               <EmptyState
-                title="No combinations found"
+                title={school.combinations ? "No combinations found" : "Combination records unavailable"}
                 description={
-                  school.combinations?.length
+                  query
                     ? "No combinations match your filter. Try a different subject or code."
-                    : "This school has no subject combinations recorded yet."
+                    : school.combinations
+                      ? "This school has no subject combinations recorded yet."
+                      : "Subject combination data is not available in this school profile."
                 }
                 icon={<BookOpen className="size-6" aria-hidden="true" />}
                 action={
@@ -304,7 +308,7 @@ function StatCard({
   tone,
 }: {
   label: string;
-  value: number;
+  value: number | null;
   tone: "primary" | "success" | "warm" | "default";
 }) {
   const tones = {
@@ -318,7 +322,7 @@ function StatCard({
       <span className={cn("inline-block rounded-full px-2.5 py-1 text-xs font-semibold", tones[tone])}>
         {label}
       </span>
-      <p className="mt-3 font-display text-3xl font-bold">{value}</p>
+      <p className="mt-3 font-display text-3xl font-bold">{value ?? "—"}</p>
     </div>
   );
 }

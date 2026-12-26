@@ -1,0 +1,144 @@
+import hashlib
+import json
+import sqlite3
+import tempfile
+import unittest
+from pathlib import Path
+
+from kemis_staging_import import (
+    PublicJsonClient,
+    build_validation_report,
+    fetch_and_stage,
+    initialize_staging,
+)
+
+
+class FakeResponse:
+    def __init__(self, payload, status=200):
+        self.payload = payload
+        self.status = status
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_args):
+        return False
+
+    def read(self):
+        return json.dumps(self.payload).encode("utf-8")
+
+
+class FakeOpener:
+    def __init__(self, responses):
+        self.responses = responses
+        self.urls = []
+
+    def __call__(self, request, timeout):
+        self.urls.append(request.full_url)
+        if request.full_url not in self.responses:
+            raise AssertionError(f"unexpected request: {request.full_url}")
+        return FakeResponse(self.responses[request.full_url])
+
+
+class KemisStagingImporterTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.stage_path = self.root / "staging.sqlite3"
+        self.production_path = self.root / "schools.db"
+        self.connection = sqlite3.connect(self.stage_path)
+        self.connection.row_factory = sqlite3.Row
+        initialize_staging(self.connection)
+        production = sqlite3.connect(self.production_path)
+        try:
+            production.executescript(
+                "CREATE TABLE schools (school_id TEXT PRIMARY KEY, name TEXT);"
+                "CREATE TABLE subject_combinations (government_id TEXT, combination_code TEXT);"
+                "CREATE TABLE school_combinations (school_id TEXT, government_id TEXT);"
+                "INSERT INTO schools VALUES ('existing', 'Old School');"
+            )
+        finally:
+            production.close()
+
+    def tearDown(self):
+        self.connection.close()
+        self.temp.cleanup()
+
+    def test_fetches_public_profiles_and_preserves_raw_source_relationships(self):
+        from kemis_staging_import import BASE_URL
+
+        locations_url = f"{BASE_URL}/api/open/locations"
+        schools_url = f"{BASE_URL}/api/open/senior-schools?location_id=loc-1"
+        profile_url = f"{BASE_URL}/api/open/school-profile?school_id=kemis-1"
+        responses = {
+            locations_url: {"success": True, "response": [{"id": "loc-1", "county": "Kiambu", "sub_county": "Kikuyu"}]},
+            schools_url: {"success": True, "response": [{
+                "id": "kemis-1", "institution_name": "Test School", "institution_code": "I-1",
+                "knec_code": "", "county": "Kiambu", "sub_county": "Kikuyu", "region": "Central",
+                "institution_type": "PUBLIC", "cluster": "C1", "category": "REGULAR", "gender": "MIXED",
+                "accomodation_type": "BOARDING", "disability_type": None,
+            }]},
+            profile_url: {"success": True, "response": {
+                "school_data": {"institution_name": "Test School"},
+                "subjects": [{
+                    "pathway": "STEM", "track": "PURE SCIENCES", "subject_combination_code": "ST1042",
+                    "subject_combination_name": "Agriculture,Biology,Chemistry",
+                }],
+            }},
+        }
+        opener = FakeOpener(responses)
+        client = PublicJsonClient(self.connection, opener=opener, delay=0, sleeper=lambda _delay: None)
+        before = self.production_path.read_bytes()
+
+        totals = fetch_and_stage(self.connection, client)
+
+        self.assertEqual(totals["schools"], 1)
+        self.assertEqual(totals["profiles_ok"], 1)
+        self.assertEqual(totals["relationships"], 1)
+        school = self.connection.execute("SELECT * FROM staged_schools").fetchone()
+        self.assertEqual(school["portal_school_id"], "kemis-1")
+        self.assertEqual(school["knec_code_raw"], "")
+        self.assertIn('"accomodation_type":"BOARDING"', school["directory_json"])
+        relationship = self.connection.execute("SELECT * FROM staged_relationships").fetchone()
+        self.assertEqual(relationship["pathway_raw"], "STEM")
+        self.assertEqual(relationship["code_raw"], "ST1042")
+        self.assertEqual(len(opener.urls), 3)
+        stored = self.connection.execute("SELECT response_sha256, raw_json FROM source_responses").fetchall()
+        self.assertEqual(len(stored), 3)
+        self.assertTrue(all(hashlib.sha256(row["raw_json"].encode()).hexdigest() == row["response_sha256"] for row in stored))
+        self.assertEqual(self.production_path.read_bytes(), before)
+
+    def test_cache_reuses_response_and_records_endpoint_parameters(self):
+        from kemis_staging_import import BASE_URL
+
+        url = f"{BASE_URL}/api/open/locations"
+        opener = FakeOpener({url: {"success": True, "response": []}})
+        client = PublicJsonClient(self.connection, opener=opener, delay=0, sleeper=lambda _delay: None)
+        first, first_meta = client.get_json("/api/open/locations")
+        second, second_meta = client.get_json("/api/open/locations")
+
+        self.assertEqual(first, second)
+        self.assertFalse(first_meta["cache_hit"])
+        self.assertTrue(second_meta["cache_hit"])
+        self.assertEqual(len(opener.urls), 1)
+        row = self.connection.execute("SELECT endpoint, parameters_json FROM source_responses").fetchone()
+        self.assertEqual(row["endpoint"], url)
+        self.assertEqual(row["parameters_json"], "{}")
+
+    def test_report_reads_production_database_read_only(self):
+        before = self.production_path.read_bytes()
+
+        report = build_validation_report(self.connection, self.production_path)
+
+        self.assertIn("Production database inspected read-only", report)
+        self.assertEqual(self.production_path.read_bytes(), before)
+        with self.assertRaises(sqlite3.OperationalError):
+            connection = sqlite3.connect(f"file:{self.production_path.as_posix()}?mode=ro", uri=True)
+            try:
+                connection.execute("INSERT INTO schools VALUES ('x', 'x')")
+            finally:
+                connection.close()
+
+
+if __name__ == "__main__":
+    unittest.main()

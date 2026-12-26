@@ -13,6 +13,7 @@ from models import (
 
 from services.school_stats import get_school_stats
 from services.recommendation import calculate_score
+from services.search_text import normalize_school_search
 
 
 router = APIRouter()
@@ -111,12 +112,11 @@ def search_schools(
         # BASIC SCHOOL FILTERS
         # ----------------------------------------------------
 
-        if school_name and school_name.strip():
-
+        normalized_school_name = normalize_school_search(school_name)
+        if normalized_school_name:
+            normalized_school_field = func.replace(func.trim(School.name), " ", "")
             query = query.filter(
-                School.name.ilike(
-                    f"%{school_name.strip()}%"
-                )
+                normalized_school_field.ilike(f"%{normalized_school_name}%")
             )
 
 
@@ -404,17 +404,14 @@ def search_schools(
             })
 
 
-        # ----------------------------------------------------
-        # SORT BY RECOMMENDATION SCORE
-        # ----------------------------------------------------
-
+        # Keep result order neutral. The legacy recommendation_score field is
+        # retained for API compatibility, but its cluster/type bonuses must not
+        # decide which schools users or AI search results see first.
         results.sort(
-
-            key=lambda school:
-                school["recommendation_score"],
-
-            reverse=True
-
+            key=lambda school: (
+                (school.get("name") or "").strip().casefold(),
+                str(school.get("school_id") or ""),
+            )
         )
 
         if limit is not None:

@@ -23,7 +23,8 @@ export function resolvePremium(
   const expired = flagged && validExpiry !== null && validExpiry.getTime() <= now.getTime();
 
   return {
-    isPremium: flagged && !expired,
+    // Premium is monthly; a bare flag without a valid expiry must not unlock it.
+    isPremium: flagged && validExpiry !== null && !expired,
     premiumExpiresAt: validExpiry,
     isExpired: expired,
   };

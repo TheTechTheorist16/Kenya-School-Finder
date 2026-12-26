@@ -88,6 +88,53 @@ class TestToolsAgainstRealDB(unittest.TestCase):
         self.assertTrue(clarify["needs_clarification"])
         self.assertGreater(len(clarify["available_tracks"]), 0)
 
+    def test_general_stem_combinations_accept_pathway_from_track_argument(self):
+        result = run(execute_tool("get_subject_combinations", {"track": "STEM"}, self.client))
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["pathway"], "STEM")
+        self.assertIsNone(result["track"])
+        self.assertGreater(result["total_matches"], 0)
+        codes = [combo["code"] for combo in result["combinations"]]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertTrue(all(combo["pathway"] == "STEM" for combo in result["combinations"]))
+        self.assertTrue(all(combo["school_count"] > 0 for combo in result["combinations"]))
+
+    def test_stem_combinations_preserve_kiambu_filter(self):
+        result = run(execute_tool(
+            "get_subject_combinations",
+            {"pathway": "STEM", "county": "Kiambu County", "limit": 50},
+            self.client,
+        ))
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["county"], "KIAMBU")
+        self.assertGreater(result["total_matches"], 0)
+        self.assertTrue(all(combo["pathway"] == "STEM" for combo in result["combinations"]))
+
+    def test_stem_combinations_preserve_school_filter(self):
+        result = run(execute_tool(
+            "get_subject_combinations",
+            {"pathway": "STEM", "school_name": "Alliance High"},
+            self.client,
+        ))
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["school_name"], "Alliance High")
+        self.assertGreater(result["total_matches"], 0)
+        self.assertTrue(all(combo["pathway"] == "STEM" for combo in result["combinations"]))
+
+    def test_nonexistent_pathway_returns_a_real_empty_result(self):
+        result = run(execute_tool(
+            "get_subject_combinations",
+            {"pathway": "NO SUCH PATHWAY"},
+            self.client,
+        ))
+
+        self.assertTrue(result["ok"])
+        self.assertEqual(result["total_matches"], 0)
+        self.assertEqual(result["combinations"], [])
+
     def test_search_schools_filters_and_bounds(self):
         res = run(execute_tool("search_schools", {
             "county": "nairobi",

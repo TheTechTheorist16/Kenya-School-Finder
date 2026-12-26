@@ -58,8 +58,17 @@ def _clamp_limit(value: Any, default: int, maximum: int) -> int:
     return max(1, min(num, maximum))
 
 
-def _summarize_school_row(school: dict[str, Any], combo_preview_limit: int = 5) -> dict[str, Any]:
-    combos = school.get("matching_combinations") or []
+def _clamp_offset(value: Any, maximum: int = 10000) -> int:
+    try:
+        num = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, min(num, maximum))
+
+
+def _summarize_school_row(school: dict[str, Any], combo_preview_limit: int = 3) -> dict[str, Any]:
+    raw_combinations = school.get("matching_combinations")
+    combos = raw_combinations if isinstance(raw_combinations, list) else []
     summary: dict[str, Any] = {
         "school_id": school.get("school_id"),
         "name": _norm_clean(school.get("name")),
@@ -73,6 +82,10 @@ def _summarize_school_row(school: dict[str, Any], combo_preview_limit: int = 5) 
         "institution_type": _norm_clean(school.get("institution_type")),
         "disability_type": _norm_clean(school.get("disability_type")),
     }
+    if isinstance(raw_combinations, list):
+        summary["matching_combinations_count"] = len(combos)
+    elif isinstance(school.get("match_count"), int):
+        summary["matching_combinations_count"] = school["match_count"]
     if "match_count" in school:
         summary["match_count"] = school["match_count"]
     if combos:
@@ -127,7 +140,8 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "accommodation": {"type": "string", "description": "BOARDING, DAY, or HYBRID."},
                     "category": {"type": "string", "description": "REGULAR, SNE, or INTEGRATED."},
                     "institution_type": {"type": "string", "description": "Institution type if populated (e.g. PUBLIC, PRIVATE)."},
-                    "limit": {"type": "integer", "description": "Max schools to return (1-25, default 10)."},
+                    "limit": {"type": "integer", "description": "Max schools to return (1-25, default 5)."},
+                    "offset": {"type": "integer", "description": "Zero-based result offset. Use next_offset from the previous result when the user asks for more schools; default 0."},
                 },
             },
         },
@@ -148,6 +162,10 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     "combinations_limit": {
                         "type": "integer",
                         "description": "Maximum number of combinations to include (1-100, default 40).",
+                    },
+                    "combinations_offset": {
+                        "type": "integer",
+                        "description": "Zero-based offset for a follow-up that requests more combinations; use the last displayed combination number. Default 0.",
                     },
                 },
             },
@@ -237,14 +255,18 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
         "function": {
             "name": "get_subject_combinations",
             "description": (
-                "List verified subject combinations for a track, optionally filtered by "
-                "combination_code or subject keyword. If track is omitted, searches across all tracks "
-                "when combination_code or subject is provided, or returns available tracks."
+                "List distinct verified subject combinations available in a pathway, track, county, "
+                "or named school. A pathway such as STEM is not a track: use pathway for STEM, "
+                "Social Sciences, or Arts & Sports Science. Each result may include the number of "
+                "schools offering it."
             ),
             "parameters": {
                 "type": "object",
                 "properties": {
+                    "pathway": {"type": "string", "description": "Optional pathway, e.g. STEM."},
                     "track": {"type": "string", "description": "Track name, e.g. PURE SCIENCES."},
+                    "county": {"type": "string", "description": "Optional county filter."},
+                    "school_name": {"type": "string", "description": "Optional school name filter."},
                     "combination_code": {"type": "string", "description": "Optional exact combination code."},
                     "subject": {"type": "string", "description": "Optional subject keyword, e.g. Computer Studies."},
                     "limit": {"type": "integer", "description": "Max combinations to return (1-50, default 25)."},
@@ -381,7 +403,8 @@ async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> 
     accommodation = _norm_upper(args.get("accommodation"))
     category = _norm_upper(args.get("category"))
     institution_type = _norm_upper(args.get("institution_type"))
-    limit = _clamp_limit(args.get("limit"), default=10, maximum=25)
+    limit = _clamp_limit(args.get("limit"), default=5, maximum=25)
+    offset = _clamp_offset(args.get("offset", 0))
 
     subjects_raw = args.get("subjects")
     if isinstance(subjects_raw, str):
@@ -482,16 +505,21 @@ async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> 
         notes.append(
             "If the county name might be misspelled, check get_counties_and_regions."
         )
-    if total > limit:
+    page = filtered[offset : offset + limit]
+    if offset > 0 and not page:
+        notes.append("No further results remain at this offset.")
+    if offset + len(page) < total:
         notes.append(
-            f"Showing the first {limit} of {total} matching schools in alphabetical order. "
+            f"Showing results {offset + 1}-{offset + len(page)} of {total} matching schools in alphabetical order. "
             "More matching schools are available."
         )
 
     return {
         "ok": True,
         "total_matches": total,
-        "returned": min(total, limit),
+        "returned": len(page),
+        "offset": offset,
+        "next_offset": offset + len(page) if offset + len(page) < total else None,
         "filters_applied": {
             k: v
             for k, v in {
@@ -510,7 +538,7 @@ async def tool_search_schools(client: SchoolAPIClient, args: dict[str, Any]) -> 
             }.items()
             if v is not None
         },
-        "schools": [_summarize_school_row(s) for s in filtered[:limit]],
+        "schools": [_summarize_school_row(s) for s in page],
         "notes": notes,
     }
 
@@ -519,6 +547,7 @@ async def tool_get_school_details(client: SchoolAPIClient, args: dict[str, Any])
     school_id = _norm_clean(args.get("school_id"))
     school_name = _norm_clean(args.get("school_name"))
     combo_limit = _clamp_limit(args.get("combinations_limit"), default=40, maximum=100)
+    combo_offset = _clamp_offset(args.get("combinations_offset", 0))
 
     if not school_id and not school_name:
         return {
@@ -540,6 +569,7 @@ async def tool_get_school_details(client: SchoolAPIClient, args: dict[str, Any])
         return {"ok": False, "error": error or "School not found."}
 
     combos = details.get("combinations") or []
+    combo_page = combos[combo_offset : combo_offset + combo_limit]
     unavailable_fields = []
     for field in ("region", "sub_county", "institution_type", "disability_type", "knec_code"):
         if details.get(field) in (None, ""):
@@ -562,6 +592,7 @@ async def tool_get_school_details(client: SchoolAPIClient, args: dict[str, Any])
             "disability_type": _norm_clean(details.get("disability_type")),
             "stats": details.get("stats"),
             "total_combinations": len(combos),
+            "combinations_offset": combo_offset,
             "combinations": [
                 {
                     "code": c.get("code"),
@@ -573,9 +604,9 @@ async def tool_get_school_details(client: SchoolAPIClient, args: dict[str, Any])
                     "gender": _norm_clean(c.get("gender")),
                     "accommodation": _norm_clean(c.get("accommodation")),
                 }
-                for c in combos[:combo_limit]
+                for c in combo_page
             ],
-            "truncated_combinations": max(0, len(combos) - combo_limit),
+            "truncated_combinations": max(0, len(combos) - combo_offset - len(combo_page)),
         },
         "unavailable_fields": unavailable_fields,
     }
@@ -797,53 +828,69 @@ async def tool_get_tracks(client: SchoolAPIClient, args: dict[str, Any]) -> dict
 
 async def tool_get_subject_combinations(client: SchoolAPIClient, args: dict[str, Any]) -> dict[str, Any]:
     track = _norm_upper(args.get("track"))
+    pathway = _norm_upper(args.get("pathway"))
+    county = _normalize_county(args.get("county"))
+    school_name = _norm_clean(args.get("school_name"))
     combination_code = _norm_upper(args.get("combination_code"))
     subject = _norm_clean(args.get("subject"))
     limit = _clamp_limit(args.get("limit"), default=25, maximum=50)
 
-    if not track and not combination_code and not subject:
+    if track and not pathway:
+        pathways = await client.get("/pathways")
+        known_pathways = {_norm_upper(value) for value in (pathways or []) if _norm_upper(value)}
+        if track in known_pathways:
+            pathway, track = track, None
+
+    if not any([pathway, track, county, school_name, combination_code, subject]):
         tracks = await client.get("/filter-tracks")
         return {
             "ok": True,
             "needs_clarification": True,
-            "message": "Specify a track, combination_code, or subject keyword to list combinations.",
+            "message": "Specify a pathway, track, county, school, combination code, or subject keyword to list combinations.",
             "available_tracks": sorted({_norm_clean(t) for t in (tracks or []) if _norm_clean(t)}),
         }
 
-    tracks_to_query: list[str]
-    if track:
-        tracks_to_query = [track]
-    else:
-        all_tracks = await client.get("/filter-tracks")
-        tracks_to_query = [
-            _norm_upper(t) for t in (all_tracks or []) if _norm_upper(t)
-        ]
+    params = {
+        "pathway": pathway,
+        "track": track,
+        "county": county,
+        "school_name": school_name,
+        "combination_code": combination_code,
+        "subject": subject,
+    }
+    rows = await client.get("/subject-combinations", params=params)
+    if not isinstance(rows, list):
+        return {"ok": False, "error": "Unexpected response format from /subject-combinations."}
 
     matches: list[dict[str, Any]] = []
     seen_codes: set[str] = set()
-
-    for t in tracks_to_query:
-        params: dict[str, Any] = {"track": t}
-        if combination_code:
-            params["combination_code"] = combination_code
-        rows = await client.get("/subject-combinations", params=params)
-        if not isinstance(rows, list):
+    for row in rows:
+        if not isinstance(row, dict):
             continue
-        for row in rows:
-            code = row.get("code") or ""
-            if code and code in seen_codes:
-                continue
-            name = row.get("name") or ""
-            if subject and subject.lower() not in name.lower():
-                continue
-            if code:
-                seen_codes.add(code)
-            matches.append({
-                "code": code,
-                "name": name,
-                "pathway": row.get("pathway"),
-                "track": row.get("track"),
-            })
+        code = _norm_upper(row.get("code")) or ""
+        if code and code in seen_codes:
+            continue
+        name = _norm_clean(row.get("name")) or ""
+        row_pathway = _norm_upper(row.get("pathway"))
+        row_track = _norm_upper(row.get("track"))
+        if pathway and pathway not in (row_pathway or ""):
+            continue
+        if track and track not in (row_track or ""):
+            continue
+        if subject and subject.casefold() not in name.casefold():
+            continue
+        if code:
+            seen_codes.add(code)
+        combination = {
+            "code": code,
+            "name": name,
+            "pathway": row.get("pathway"),
+            "track": row.get("track"),
+        }
+        school_count = row.get("school_count")
+        if isinstance(school_count, int) and school_count >= 0:
+            combination["school_count"] = school_count
+        matches.append(combination)
 
     matches.sort(key=lambda c: c.get("code") or "")
     total = len(matches)
@@ -853,7 +900,10 @@ async def tool_get_subject_combinations(client: SchoolAPIClient, args: dict[str,
 
     return {
         "ok": True,
+        "pathway": pathway,
         "track": track,
+        "county": county,
+        "school_name": school_name,
         "combination_code": combination_code,
         "subject": subject,
         "total_matches": total,

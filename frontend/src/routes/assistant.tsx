@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 
 import { Bot, RotateCcw, Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { MarkdownMessage } from "@/components/Assistant/MarkdownMessage";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/assistant")({
@@ -36,6 +37,7 @@ const SUGGESTIONS = [
 ];
 
 const AI_API_BASE = "/api/ai";
+const AI_UNAVAILABLE_MESSAGE = "The AI Guide is temporarily unavailable. Please try again shortly.";
 
 async function requestAssistantReply(
   message: string,
@@ -53,29 +55,30 @@ async function requestAssistantReply(
       method: "POST",
       headers,
       body: JSON.stringify(body),
+      signal: AbortSignal.timeout(180_000),
     });
-  } catch {
-    throw new Error(
-      "Could not connect to the AI guide. Check the service connection and try again.",
-    );
+  } catch (requestError) {
+    console.error("[AI Guide] Chat request could not reach the same-origin API route.", {
+      cause: requestError instanceof Error ? requestError.name : "unknown",
+    });
+    throw new Error(AI_UNAVAILABLE_MESSAGE);
   }
 
   const payload = await response.json().catch(() => null);
   if (!response.ok) {
-    throw new Error(
-      typeof payload?.detail === "string"
-        ? payload.detail
-        : "The AI guide could not answer right now. Please try again.",
-    );
+    console.error("[AI Guide] Chat request returned an error response.", { status: response.status });
+    throw new Error(AI_UNAVAILABLE_MESSAGE);
   }
 
   if (!payload?.session_id || typeof payload.response !== "string") {
-    throw new Error("The AI guide returned an unexpected response. Please try again.");
+    console.error("[AI Guide] Chat response did not match the expected response shape.");
+    throw new Error(AI_UNAVAILABLE_MESSAGE);
   }
 
   const token = session?.token ?? payload.session_token;
   if (typeof token !== "string" || !token) {
-    throw new Error("The AI guide did not return a session token. Start a new chat and try again.");
+    console.error("[AI Guide] Chat response did not include a session token.");
+    throw new Error("The AI Guide couldn't start this chat. Please try again.");
   }
 
   return { text: payload.response, session: { id: payload.session_id, token } };
@@ -84,11 +87,19 @@ async function requestAssistantReply(
 async function deleteAssistantSession(session: ChatSession | null) {
   if (!session) return;
   try {
-    await fetch(`${AI_API_BASE}/conversations/${encodeURIComponent(session.id)}`, {
+    const response = await fetch(`${AI_API_BASE}/conversations/${encodeURIComponent(session.id)}`, {
       method: "DELETE",
       headers: { "X-Session-Token": session.token },
     });
-  } catch {
+    if (!response.ok) {
+      console.error("[AI Guide] Session delete request returned an error response.", {
+        status: response.status,
+      });
+    }
+  } catch (requestError) {
+    console.error("[AI Guide] Could not clear the chat session through the same-origin API route.", {
+      cause: requestError instanceof Error ? requestError.name : "unknown",
+    });
     // The in-memory session will be removed when the service restarts or evicts it.
   }
 }
@@ -109,11 +120,13 @@ function AssistantPage() {
     });
   }, [messages, busy]);
 
-  async function sendMessage(value = draft) {
+  async function sendMessage(value = draft, appendUserMessage = true) {
     const message = value.trim();
     if (!message || busy) return;
 
-    setMessages((current) => [...current, { role: "user", text: message }]);
+    if (appendUserMessage) {
+      setMessages((current) => [...current, { role: "user", text: message }]);
+    }
     setDraft("");
     setError("");
     setBusy(true);
@@ -123,7 +136,10 @@ function AssistantPage() {
       setSession(result.session);
       setMessages((current) => [...current, { role: "assistant", text: result.text }]);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : "Something went wrong. Try again.");
+      console.error("[AI Guide] Chat could not be completed.", {
+        cause: requestError instanceof Error ? requestError.name : "unknown",
+      });
+      setError(AI_UNAVAILABLE_MESSAGE);
     } finally {
       setBusy(false);
       inputRef.current?.focus();
@@ -218,16 +234,20 @@ function AssistantPage() {
                 <div
                   key={`${message.role}-${index}`}
                   className={cn(
-                    "max-w-[90%] rounded-2xl px-4 py-3 sm:max-w-[80%]",
+                    "rounded-2xl px-4 py-3 sm:px-5 sm:py-4",
                     message.role === "user"
-                      ? "self-end rounded-br-md bg-primary-soft text-foreground"
-                      : "self-start rounded-bl-md border border-border bg-card text-card-foreground",
+                      ? "max-w-[90%] self-end rounded-br-md bg-primary-soft text-foreground sm:max-w-[80%]"
+                      : "w-full max-w-full self-start rounded-bl-md border border-border bg-card text-card-foreground",
                   )}
                 >
                   <p className="mb-1 text-[11px] font-bold text-muted-foreground">
                     {message.role === "user" ? "You" : "School guide"}
                   </p>
-                  <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.text}</p>
+                  {message.role === "assistant" ? (
+                    <MarkdownMessage content={message.text} />
+                  ) : (
+                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{message.text}</p>
+                  )}
                 </div>
               ))}
               {busy && (
@@ -241,9 +261,26 @@ function AssistantPage() {
         </div>
 
         {error && (
-          <p role="alert" className="mx-4 mb-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:mx-6">
-            {error}
-          </p>
+          <div
+            role="alert"
+            className="mx-4 mb-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive sm:mx-6"
+          >
+            <span>{error}</span>
+            {messages.some((message) => message.role === "user") && (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-9 border-destructive/20 text-destructive hover:bg-destructive/10"
+                disabled={busy}
+                onClick={() => {
+                  const previousQuestion = [...messages].reverse().find((message) => message.role === "user");
+                  if (previousQuestion) void sendMessage(previousQuestion.text, false);
+                }}
+              >
+                Try again
+              </Button>
+            )}
+          </div>
         )}
 
         <form onSubmit={handleSubmit} className="border-t border-border p-3 sm:p-5">

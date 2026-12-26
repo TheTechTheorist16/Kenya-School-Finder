@@ -1,3 +1,4 @@
+import logging
 import re
 from typing import Optional
 
@@ -32,6 +33,7 @@ from tools import list_tool_metadata
 
 
 _SESSION_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+logger = logging.getLogger(__name__)
 
 
 def _validate_session_id(session_id: str) -> str:
@@ -116,24 +118,31 @@ def create_app(
         payload = {
             "status": "healthy",
             "model": _ollama_client.model,
-            "ollama_url": _ollama_client.base_url,
-            "school_api_url": _school_client.base_url,
             "active_sessions": _memory.list_session_count(),
         }
 
         if check_dependencies:
             ollama_status = await _ollama_client.health_check()
             school_api_status = await _school_client.health_check()
-            payload["dependencies"] = {
-                "ollama": ollama_status,
-                "school_api": school_api_status,
-            }
-            if not (
+            healthy = (
                 ollama_status.get("reachable")
                 and ollama_status.get("model_available")
                 and school_api_status.get("reachable")
-            ):
+            )
+            payload["dependencies"] = {
+                "ollama": {
+                    "reachable": bool(ollama_status.get("reachable")),
+                    "model_available": bool(ollama_status.get("model_available")),
+                },
+                "school_api": {"reachable": bool(school_api_status.get("reachable"))},
+            }
+            if not healthy:
                 payload["status"] = "degraded"
+                logger.warning(
+                    "AI health check detected an unavailable dependency: ollama=%s school_api=%s",
+                    ollama_status,
+                    school_api_status,
+                )
 
         return payload
 

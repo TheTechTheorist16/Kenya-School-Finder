@@ -73,7 +73,9 @@ class TestSearchToolUnit(unittest.TestCase):
         self.assertEqual(result["filters_applied"]["county"], "NAIROBI")
         self.assertEqual(result["filters_applied"]["pathway"], "STEM")
         self.assertEqual(result["total_matches"], 12)
-        self.assertEqual(result["returned"], 10)
+        self.assertEqual(result["returned"], 5)
+        self.assertEqual(result["offset"], 0)
+        self.assertEqual(result["next_offset"], 5)
         self.assertEqual(result["schools"][0]["name"], "School 01")
         self.assertEqual(
             result["schools"][0]["matching_combinations_preview"][0]["name"],
@@ -82,6 +84,51 @@ class TestSearchToolUnit(unittest.TestCase):
         self.assertNotIn("recommendation_score", result["schools"][0])
         self.assertNotIn("stats", result["schools"][0])
         self.assertTrue(any("More matching schools are available" in n for n in result["notes"]))
+
+    def test_search_schools_returns_next_page_without_repeating_first_page(self):
+        client = FakeSchoolClient([school_row(i) for i in range(1, 13)])
+
+        result = run_without_io(
+            tool_search_schools(
+                client,
+                {"county": "Nairobi County", "pathway": "STEM", "offset": 5},
+            )
+        )
+
+        self.assertEqual(result["total_matches"], 12)
+        self.assertEqual(result["returned"], 5)
+        self.assertEqual(result["offset"], 5)
+        self.assertEqual(result["next_offset"], 10)
+        self.assertEqual(result["schools"][0]["name"], "School 06")
+        self.assertEqual(result["schools"][-1]["name"], "School 10")
+
+    def test_search_schools_limits_combination_preview_without_losing_count(self):
+        row = school_row(1)
+        row["matching_combinations"] = [
+            {"code": f"ST10{i}", "name": f"Subjects {i}", "pathway": "STEM", "track": "PURE SCIENCES"}
+            for i in range(6)
+        ]
+
+        result = run_without_io(tool_search_schools(FakeSchoolClient([row]), {"county": "Nairobi"}))
+
+        school = result["schools"][0]
+        self.assertEqual(school["matching_combinations_count"], 6)
+        self.assertEqual(len(school["matching_combinations_preview"]), 3)
+        self.assertEqual(school["more_matching_combinations"], 3)
+
+    def test_search_schools_reports_no_matches_without_fabricating_rows(self):
+        client = FakeSchoolClient([])
+
+        result = run_without_io(
+            tool_search_schools(client, {"county": "Kiambu County", "pathway": "STEM"})
+        )
+
+        self.assertEqual(result["total_matches"], 0)
+        self.assertEqual(result["returned"], 0)
+        self.assertIsNone(result["next_offset"])
+        self.assertEqual(result["schools"], [])
+        self.assertEqual(result["filters_applied"]["county"], "KIAMBU")
+        self.assertEqual(result["filters_applied"]["pathway"], "STEM")
 
     def test_pathway_filter_drops_unmatched_combinations(self):
         client = FakeSchoolClient([school_row(1, "SOCIAL SCIENCES")])

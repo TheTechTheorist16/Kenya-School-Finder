@@ -77,7 +77,11 @@ export function SchoolCard({ school }: { school: School }) {
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        <Tag tone="primary">{school.stats?.total ?? 0} combinations</Tag>
+        <Tag tone="primary">
+          {typeof school.stats?.total === "number"
+            ? `${school.stats.total} combinations`
+            : "Combination count unavailable"}
+        </Tag>
         {selectedCombination && (
           <>
             <Tag tone="success">{school.match_count ?? 0} matching</Tag>

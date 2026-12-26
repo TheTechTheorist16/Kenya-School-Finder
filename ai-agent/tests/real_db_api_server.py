@@ -195,13 +195,40 @@ class RealSchoolAPIServer:
 
                     if path == "/subject-combinations":
                         track = (q1("track") or "").strip().upper()
+                        pathway = (q1("pathway") or "").strip().upper()
+                        county = (q1("county") or "").strip().upper()
+                        school_name = "".join((q1("school_name") or "").split()).casefold()
                         code = (q1("combination_code") or "").strip().upper()
-                        sql = "SELECT combination_code, combination_name, pathway, track, government_id FROM subject_combinations WHERE UPPER(TRIM(track)) = ?"
-                        params = [track]
+                        subject = (q1("subject") or "").strip().casefold()
+                        sql = """
+                            SELECT c.combination_code, c.combination_name, c.pathway, c.track,
+                                   c.government_id, COUNT(DISTINCT sc.school_id) AS school_count
+                            FROM subject_combinations c
+                            JOIN school_combinations sc ON sc.government_id = c.government_id
+                            JOIN schools s ON s.school_id = sc.school_id
+                            WHERE 1 = 1
+                        """
+                        params = []
+                        if track:
+                            sql += " AND UPPER(TRIM(c.track)) = ?"
+                            params.append(track)
+                        if pathway:
+                            sql += " AND UPPER(TRIM(c.pathway)) = ?"
+                            params.append(pathway)
+                        if county:
+                            aliases = _county_variants(county)
+                            sql += " AND UPPER(TRIM(s.county)) IN (" + ",".join("?" for _ in aliases) + ")"
+                            params.extend(aliases)
+                        if school_name:
+                            sql += " AND LOWER(REPLACE(TRIM(s.name), ' ', '')) LIKE ?"
+                            params.append(f"%{school_name}%")
                         if code:
-                            sql += " AND UPPER(TRIM(combination_code)) = ?"
+                            sql += " AND UPPER(TRIM(c.combination_code)) = ?"
                             params.append(code)
-                        sql += " ORDER BY combination_code"
+                        if subject:
+                            sql += " AND LOWER(c.combination_name) LIKE ?"
+                            params.append(f"%{subject}%")
+                        sql += " GROUP BY c.government_id, c.combination_code, c.combination_name, c.pathway, c.track ORDER BY c.combination_code"
                         rows = [
                             {
                                 "code": r["combination_code"],
@@ -209,6 +236,7 @@ class RealSchoolAPIServer:
                                 "pathway": r["pathway"],
                                 "track": r["track"],
                                 "government_id": r["government_id"],
+                                "school_count": r["school_count"],
                             }
                             for r in cur.execute(sql, params).fetchall()
                         ]
@@ -369,7 +397,7 @@ class RealSchoolAPIServer:
                                     "recommendation_score": _calc_score(s["cluster"], s["institution_type"], all_c, matching),
                                 })
 
-                        results.sort(key=lambda x: x["recommendation_score"], reverse=True)
+                        results.sort(key=lambda x: ((x.get("name") or "").strip().casefold(), x["school_id"]))
                         return self._send_json(200, results)
 
                     return self._send_json(404, {"detail": f"Unknown path {path}"})

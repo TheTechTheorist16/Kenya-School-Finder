@@ -1,15 +1,11 @@
+
 import time
 import re
 import hashlib
 import requests
-import urllib3
 
 from database import SessionLocal
-from models import (
-    School,
-    SubjectCombination,
-    SchoolCombination
-)
+from models import School, SubjectCombination, SchoolCombination
 
 
 # ============================================================
@@ -25,473 +21,498 @@ REQUEST_TIMEOUT = 60
 MAX_RETRIES = 3
 DELAY_BETWEEN_REQUESTS = 0.3
 
-
-urllib3.disable_warnings(
-    urllib3.exceptions.InsecureRequestWarning
-)
+# Request up to 100 records per page.
+PAGE_LIMIT = 100
 
 
 # ============================================================
-# DATABASE
+# NORMALIZATION
 # ============================================================
 
-db = SessionLocal()
+def normalize(value):
+    return re.sub(
+        r"\s+",
+        " ",
+        str(value or "").strip()
+    ).casefold()
+
+
+def school_key(name, county):
+    return (
+        normalize(name),
+        normalize(county)
+    )
 
 
 # ============================================================
 # SCHOOL ID GENERATOR
 # ============================================================
 
-def generate_school_id(name):
+def generate_school_id(name, county, existing_ids):
 
-    """
-    Generate a stable internal ID from the school name.
+    key = school_key(name, county)
 
-    Example:
-        ST MARYS GIRLS
-        -> school-xxxxxxxx
-    """
-
-    normalized = re.sub(
+    slug = re.sub(
         r"[^a-z0-9]+",
         "-",
-        name.lower()
-    ).strip("-")
+        normalize(name)
+    ).strip("-")[:60]
 
-    # Add a short hash so similarly named schools
-    # don't accidentally receive the same ID.
-    hash_part = hashlib.sha1(
-        name.lower().encode("utf-8")
-    ).hexdigest()[:8]
+    identity = f"{key[0]}|{key[1]}"
 
-    return f"{normalized}-{hash_part}"
+    hash_part = hashlib.sha256(
+        identity.encode("utf-8")
+    ).hexdigest()[:12]
+
+    candidate = f"{slug}-{hash_part}"
+
+    if candidate not in existing_ids:
+        return candidate
+
+    counter = 1
+
+    while True:
+
+        extra_hash = hashlib.sha256(
+            f"{identity}|{counter}".encode("utf-8")
+        ).hexdigest()[:16]
+
+        candidate = f"{slug}-{extra_hash}"
+
+        if candidate not in existing_ids:
+            return candidate
+
+        counter += 1
 
 
 # ============================================================
-# DOWNLOAD FUNCTION
+# DOWNLOAD ALL PAGES
 # ============================================================
 
 def get_schools_for_combination(government_id):
 
-    for attempt in range(1, MAX_RETRIES + 1):
+    all_schools = []
+    seen_records = set()
 
-        try:
+    page = 1
 
-            response = requests.get(
-                BASE_URL,
-                params={
-                    "subject_combination_id": government_id
-                },
-                timeout=REQUEST_TIMEOUT,
-                verify=False
-            )
+    while True:
 
-            response.raise_for_status()
+        schools = None
 
-            data = response.json()
+        for attempt in range(1, MAX_RETRIES + 1):
 
-            return data.get("response", [])
+            try:
 
+                response = requests.get(
+                    BASE_URL,
+                    params={
+                        "subject_combination_id": government_id,
+                        "page": page,
+                        "limit": PAGE_LIMIT
+                    },
+                    headers={
+                        "User-Agent": "Mozilla/5.0"
+                    },
+                    timeout=REQUEST_TIMEOUT
+                )
 
-        except Exception as e:
+                response.raise_for_status()
 
-            print(
-                f"      Attempt {attempt}/{MAX_RETRIES} failed: {e}"
-            )
+                data = response.json()
 
-            if attempt < MAX_RETRIES:
+                if not isinstance(data, dict):
+                    raise ValueError("Invalid API response")
 
-                time.sleep(3 * attempt)
+                if data.get("success") is False:
+                    raise ValueError(
+                        data.get("message", "KEMIS request unsuccessful")
+                    )
 
-            else:
+                schools = data.get("response")
+
+                if not isinstance(schools, list):
+                    raise ValueError(
+                        "Expected a list in response"
+                    )
+
+                break
+
+            except Exception as error:
 
                 print(
-                    "      Giving up on this combination."
+                    f"      Page {page}, attempt "
+                    f"{attempt}/{MAX_RETRIES} failed: {error}"
                 )
 
-                return None
+                if attempt < MAX_RETRIES:
+                    time.sleep(3 * attempt)
 
+                else:
+                    print("      Pagination stopped due to request failure.")
+                    return None
 
-# ============================================================
-# LOAD COMBINATIONS
-# ============================================================
+        if not schools:
+            break
 
-combinations = (
-    db.query(SubjectCombination)
-    .filter(
-        SubjectCombination.government_id.isnot(None)
-    )
-    .all()
-)
+        # Detect duplicate pages or repeated records.
+        new_records = []
 
+        for school in schools:
 
-print()
-print("=" * 60)
-print("KEMIS SCHOOL IMPORT")
-print("=" * 60)
+            if not isinstance(school, dict):
+                continue
 
-print(
-    f"Subject combinations found: {len(combinations)}"
-)
+            identity = (
+                normalize(school.get("senior_school_name")),
+                normalize(school.get("county"))
+            )
 
-print("=" * 60)
-print()
+            if identity in seen_records:
+                continue
 
+            seen_records.add(identity)
+            new_records.append(school)
 
-# ============================================================
-# STATISTICS
-# ============================================================
-
-schools_created = 0
-schools_existing = 0
-
-relationships_created = 0
-relationships_existing = 0
-
-failed = []
-
-
-# ============================================================
-# PROCESS EACH COMBINATION
-# ============================================================
-
-for index, combination in enumerate(
-    combinations,
-    start=1
-):
-
-    print(
-        f"[{index}/{len(combinations)}] "
-        f"{combination.government_id} - "
-        f"{combination.combination_name}"
-    )
-
-
-    schools = get_schools_for_combination(
-        combination.government_id
-    )
-
-
-    # --------------------------------------------------------
-    # Request failed
-    # --------------------------------------------------------
-
-    if schools is None:
-
-        failed.append(
-            combination.government_id
-        )
-
-        continue
-
-
-    # --------------------------------------------------------
-    # No schools
-    # --------------------------------------------------------
-
-    if not schools:
+        all_schools.extend(new_records)
 
         print(
-            "   No schools found."
+            f"      Page {page}: {len(schools)} returned, "
+            f"{len(new_records)} new"
         )
 
-        continue
+        # A repeated page can indicate that the API ignored
+        # the pagination parameters.
+        if not new_records and schools:
+            print(
+                "      WARNING: No new schools on this page. "
+                "Stopping to prevent an infinite loop."
+            )
+            break
+
+        if len(schools) < PAGE_LIMIT:
+            break
+
+        page += 1
+
+        time.sleep(DELAY_BETWEEN_REQUESTS)
+
+    return all_schools
 
 
-    print(
-        f"   Schools returned: {len(schools)}"
-    )
+# ============================================================
+# MAIN IMPORT
+# ============================================================
 
+def main():
 
-    # --------------------------------------------------------
-    # Process schools
-    # --------------------------------------------------------
+    db = SessionLocal()
 
-    for data in schools:
+    try:
 
-        name = (
-            data.get(
-                "senior_school_name"
-            ) or ""
-        ).strip()
-
-
-        if not name:
-            continue
-
-
-        # ----------------------------------------------------
-        # Find existing school
-        # ----------------------------------------------------
-
-        school = (
-            db.query(School)
+        combinations = (
+            db.query(SubjectCombination)
             .filter(
-                School.name == name
+                SubjectCombination.government_id.isnot(None)
             )
-            .first()
+            .all()
         )
 
-
         # ----------------------------------------------------
-        # Create school
+        # Existing school index
         # ----------------------------------------------------
 
-        if school is None:
+        all_schools = db.query(School).all()
 
-            school_id = generate_school_id(
-                name
+        school_map = {}
+        existing_ids = {}
+
+        for school in all_schools:
+
+            key = school_key(
+                school.name,
+                school.county
             )
 
+            school_map.setdefault(key, school)
 
-            school = School(
+            if school.school_id:
+                existing_ids[school.school_id] = school
 
-                school_id=school_id,
+        # ----------------------------------------------------
+        # Existing relationship index
+        # ----------------------------------------------------
 
-                name=name,
+        existing_relationships = {
+            (
+                relationship.school_id,
+                relationship.government_id
+            )
+            for relationship in db.query(
+                SchoolCombination
+            ).all()
+        }
 
-                county=data.get(
-                    "county"
-                ),
+        # ----------------------------------------------------
+        # Statistics
+        # ----------------------------------------------------
 
-                cluster=data.get(
-                    "cluster"
-                ),
+        schools_created = 0
+        schools_existing = 0
 
-                category=data.get(
-                    "category"
-                ),
+        relationships_created = 0
+        relationships_existing = 0
 
-                accommodation=data.get(
-                    "accomodation_type"
-                ),
+        skipped_records = 0
+        failed = []
 
-                gender=data.get(
-                    "gender"
-                )
+        print()
+        print("=" * 65)
+        print("KEMIS SCHOOL IMPORT")
+        print("=" * 65)
+
+        print(f"Subject combinations: {len(combinations):,}")
+        print(f"Existing schools: {len(all_schools):,}")
+        print(f"Page limit: {PAGE_LIMIT}")
+
+        print("=" * 65)
+
+        # ----------------------------------------------------
+        # Process combinations
+        # ----------------------------------------------------
+
+        for index, combination in enumerate(
+            combinations,
+            start=1
+        ):
+
+            government_id = combination.government_id
+
+            print()
+            print(
+                f"[{index}/{len(combinations)}] "
+                f"{government_id} - "
+                f"{combination.combination_name}"
             )
 
+            schools = get_schools_for_combination(
+                government_id
+            )
 
-            db.add(school)
+            if schools is None:
 
-            db.flush()
+                failed.append(government_id)
+                continue
 
-            schools_created += 1
+            print(
+                f"   Total unique schools retrieved: {len(schools):,}"
+            )
 
+            local_schools_created = 0
+            local_schools_existing = 0
 
-        else:
+            local_relationships_created = 0
+            local_relationships_existing = 0
 
-            schools_existing += 1
-
+            local_skipped = 0
 
             # ------------------------------------------------
-            # Update missing/basic school information
+            # Process retrieved schools
             # ------------------------------------------------
 
-            if not school.school_id:
+            for data in schools:
 
-                school.school_id = (
-                    generate_school_id(name)
+                if not isinstance(data, dict):
+                    local_skipped += 1
+                    continue
+
+                name = (
+                    data.get("senior_school_name") or ""
+                ).strip()
+
+                county = (
+                    data.get("county") or ""
+                ).strip()
+
+                if not name:
+                    local_skipped += 1
+                    continue
+
+                key = school_key(name, county)
+
+                # --------------------------------------------
+                # Find or create school
+                # --------------------------------------------
+
+                school = school_map.get(key)
+
+                if school is None:
+
+                    school_id = generate_school_id(
+                        name,
+                        county,
+                        existing_ids
+                    )
+
+                    school = School(
+                        school_id=school_id,
+                        name=name,
+                        county=county or None,
+                        cluster=data.get("cluster"),
+                        category=data.get("category"),
+                        accommodation=data.get("accomodation_type"),
+                        gender=data.get("gender")
+                    )
+
+                    db.add(school)
+                    db.flush()
+
+                    school_map[key] = school
+                    existing_ids[school_id] = school
+
+                    local_schools_created += 1
+
+                else:
+
+                    local_schools_existing += 1
+
+                    if not school.school_id:
+
+                        school.school_id = generate_school_id(
+                            name,
+                            county,
+                            existing_ids
+                        )
+
+                        existing_ids[school.school_id] = school
+
+                    # Only fill missing school-level information.
+                    # Relationship classifications remain separate.
+
+                    if not school.county and county:
+                        school.county = county
+
+                    if not school.cluster and data.get("cluster"):
+                        school.cluster = data["cluster"]
+
+                    if not school.category and data.get("category"):
+                        school.category = data["category"]
+
+                    if (
+                        not school.accommodation
+                        and data.get("accomodation_type")
+                    ):
+                        school.accommodation = data["accomodation_type"]
+
+                    if not school.gender and data.get("gender"):
+                        school.gender = data["gender"]
+
+                # --------------------------------------------
+                # Check relationship
+                # --------------------------------------------
+
+                relationship_key = (
+                    school.school_id,
+                    government_id
                 )
 
+                if relationship_key in existing_relationships:
 
-            if data.get("county"):
+                    local_relationships_existing += 1
+                    continue
 
-                school.county = data.get(
-                    "county"
+                # --------------------------------------------
+                # Create relationship
+                # --------------------------------------------
+
+                relationship = SchoolCombination(
+                    school_id=school.school_id,
+                    government_id=government_id,
+                    cluster=data.get("cluster"),
+                    category=data.get("category"),
+                    gender=data.get("gender"),
+                    accommodation=data.get("accomodation_type")
                 )
 
+                db.add(relationship)
 
-            if data.get("cluster"):
+                existing_relationships.add(relationship_key)
 
-                school.cluster = data.get(
-                    "cluster"
-                )
-
-
-            if data.get("category"):
-
-                school.category = data.get(
-                    "category"
-                )
-
-
-            if data.get(
-                "accomodation_type"
-            ):
-
-                school.accommodation = data.get(
-                    "accomodation_type"
-                )
-
-
-            if data.get("gender"):
-
-                school.gender = data.get(
-                    "gender"
-                )
-
-
-        # ----------------------------------------------------
-        # Check existing relationship
-        # ----------------------------------------------------
-
-        existing_relationship = (
-
-            db.query(SchoolCombination)
-
-            .filter(
-                SchoolCombination.school_id
-                == school.school_id,
-
-                SchoolCombination.government_id
-                == combination.government_id
-            )
-
-            .first()
-
-        )
-
-
-        # ----------------------------------------------------
-        # Create relationship
-        # ----------------------------------------------------
-
-        if existing_relationship is None:
-
-            relationship = SchoolCombination(
-
-                school_id=school.school_id,
-
-                government_id=(
-                    combination.government_id
-                ),
-
-                cluster=data.get(
-                    "cluster"
-                ),
-
-                category=data.get(
-                    "category"
-                ),
-
-                gender=data.get(
-                    "gender"
-                ),
-
-                accommodation=data.get(
-                    "accomodation_type"
-                )
-            )
-
-
-            db.add(
-                relationship
-            )
-
-            relationships_created += 1
-
-
-        else:
-
-            relationships_existing += 1
-
+                local_relationships_created += 1
 
             # ------------------------------------------------
-            # Update relationship information
+            # Commit after each combination
             # ------------------------------------------------
 
-            if data.get("cluster"):
+            try:
 
-                existing_relationship.cluster = (
-                    data.get("cluster")
-                )
+                db.commit()
 
+            except Exception:
 
-            if data.get("category"):
+                db.rollback()
 
-                existing_relationship.category = (
-                    data.get("category")
-                )
+                raise
 
+            schools_created += local_schools_created
+            schools_existing += local_schools_existing
 
-            if data.get("gender"):
+            relationships_created += local_relationships_created
+            relationships_existing += local_relationships_existing
 
-                existing_relationship.gender = (
-                    data.get("gender")
-                )
+            skipped_records += local_skipped
 
+            print(
+                f"   New schools: {local_schools_created:,} | "
+                f"Existing schools: {local_schools_existing:,}"
+            )
 
-            if data.get(
-                "accomodation_type"
-            ):
+            print(
+                f"   New relationships: "
+                f"{local_relationships_created:,} | "
+                f"Existing relationships: "
+                f"{local_relationships_existing:,}"
+            )
 
-                existing_relationship.accommodation = (
-                    data.get("accomodation_type")
-                )
+        # ----------------------------------------------------
+        # Final report
+        # ----------------------------------------------------
 
+        print()
+        print("=" * 65)
+        print("IMPORT COMPLETE")
+        print("=" * 65)
 
-    # --------------------------------------------------------
-    # Commit after every combination
-    # --------------------------------------------------------
-
-    db.commit()
-
-
-    time.sleep(
-        DELAY_BETWEEN_REQUESTS
-    )
-
-
-# ============================================================
-# CLOSE DATABASE
-# ============================================================
-
-db.close()
-
-
-# ============================================================
-# FINAL RESULTS
-# ============================================================
-
-print()
-print("=" * 60)
-print("IMPORT COMPLETE")
-print("=" * 60)
-
-print(
-    f"New schools created       : {schools_created}"
-)
-
-print(
-    f"Existing schools found    : {schools_existing}"
-)
-
-print(
-    f"New relationships created : {relationships_created}"
-)
-
-print(
-    f"Existing relationships    : {relationships_existing}"
-)
-
-print(
-    f"Failed combinations       : {len(failed)}"
-)
-
-
-if failed:
-
-    print()
-    print(
-        "Failed combination IDs:"
-    )
-
-    for combination_id in failed:
+        print(f"New schools created       : {schools_created:,}")
+        print(f"Existing schools found    : {schools_existing:,}")
 
         print(
-            f"  - {combination_id}"
+            f"New relationships created : "
+            f"{relationships_created:,}"
         )
 
+        print(
+            f"Existing relationships   : "
+            f"{relationships_existing:,}"
+        )
 
-print("=" * 60)
+        print(f"Skipped records           : {skipped_records:,}")
+        print(f"Failed combinations       : {len(failed):,}")
+
+        if failed:
+
+            print()
+            print("Failed combination IDs:")
+
+            for combination_id in failed:
+                print(f"  - {combination_id}")
+
+        print("=" * 65)
+
+    finally:
+
+        db.close()
+
+
+if __name__ == "__main__":
+    main()

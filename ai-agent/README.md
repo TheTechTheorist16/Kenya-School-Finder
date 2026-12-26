@@ -71,8 +71,7 @@ Interactive OpenAPI docs are available at `http://127.0.0.1:8001/docs`.
 ## Endpoints
 
 ### `GET /health`
-Returns service health, configured model/URLs, and active session count.
-Pass `?check_dependencies=true` to actively probe Ollama (`/api/tags`, verifying `OLLAMA_MODEL` is installed) and `SCHOOL_API_URL` (`/statistics`). Returns `status: "degraded"` if any dependency is unreachable or the model is missing.
+Returns service health, model name, and active session count without returning configured internal service URLs. Pass `?check_dependencies=true` to actively probe Ollama (`/api/tags`, verifying `OLLAMA_MODEL` is installed) and `SCHOOL_API_URL` (`/statistics`). The response includes only dependency reachability and model availability; detailed URL/error diagnostics stay in server logs. Returns `status: "degraded"` if a dependency is unreachable or the model is missing.
 
 ### `GET /tools`
 Lists all registered AI tool names and descriptions.

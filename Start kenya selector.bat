@@ -4,7 +4,7 @@ echo ===========================
 echo Starting FastAPI Backend...
 echo ===========================
 
-start "" cmd.exe /k "cd /d ""C:\Users\Brian Githinji\Desktop\Kenya School Finder\Backend"" && py -m uvicorn Main:app --reload"
+start "" cmd.exe /k "cd /d ""C:\Users\Brian Githinji\Desktop\Kenya School Finder\bckend"" && py -m uvicorn Main:app --reload"
 
 timeout /t 3
 

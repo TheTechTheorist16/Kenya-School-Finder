@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { titleCase } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import type { School } from "@/services/api";
-import { PremiumComparisonRecommendation } from "@/components/Premium/ComparisonRecommendation";
+import { PremiumComparisonInsights } from "@/components/Premium/ComparisonRecommendation";
 
 export const Route = createFileRoute("/compare")({
   head: () => ({
@@ -40,10 +40,10 @@ const ROWS: Row[] = [
   { label: "Accommodation", get: (s) => titleCase(s.accommodation) || "—" },
   { label: "Institution type", get: (s) => titleCase(s.institution_type) || "—" },
   { label: "KNEC code", get: (s) => s.knec_code || "—" },
-  { label: "Total combinations", get: (s) => s.stats?.total ?? 0, numeric: true },
-  { label: "STEM combinations", get: (s) => s.stats?.stem ?? 0, numeric: true },
-  { label: "Social Sciences combinations", get: (s) => s.stats?.social ?? 0, numeric: true },
-  { label: "Arts & Sports combinations", get: (s) => s.stats?.arts ?? 0, numeric: true },
+  { label: "Total combinations", get: (s) => s.stats?.total ?? "Not available", numeric: true },
+  { label: "STEM combinations", get: (s) => s.stats?.stem ?? "Not available", numeric: true },
+  { label: "Social Sciences combinations", get: (s) => s.stats?.social ?? "Not available", numeric: true },
+  { label: "Arts & Sports combinations", get: (s) => s.stats?.arts ?? "Not available", numeric: true },
 ];
 
 function ComparePage() {
@@ -84,7 +84,7 @@ function ComparePage() {
       </div>
 
       {compare.length > 1 && (
-        <PremiumComparisonRecommendation
+        <PremiumComparisonInsights
           schools={compare}
           selectedCombination={combination}
           pathway={pathway}
@@ -128,8 +128,11 @@ function ComparePage() {
           <tbody>
             {ROWS.map((row) => {
               const values = compare.map((s) => row.get(s));
-              const best = row.numeric
-                ? Math.max(...values.map((v) => Number(v) || 0))
+              const hasCompleteNumericData = values.every(
+                (value) => typeof value === "number" && Number.isFinite(value),
+              );
+              const best = row.numeric && hasCompleteNumericData
+                ? Math.max(...values.map((value) => Number(value)))
                 : null;
               return (
                 <tr key={row.label} className="border-t border-border">

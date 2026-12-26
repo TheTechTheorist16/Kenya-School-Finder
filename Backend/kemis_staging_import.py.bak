@@ -1,0 +1,625 @@
+"""Fetch public KEMIS school data into an isolated staging database.
+
+This module never writes to the application database. Source responses, including
+their original JSON, are kept in the staging database for audit and replay.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import sqlite3
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+
+IMPORTER_VERSION = "1.0.0"
+BASE_URL = "https://selection-placement.kemis.go.ke"
+DEFAULT_TIMEOUT_SECONDS = 20
+DEFAULT_RETRIES = 3
+DEFAULT_CACHE_TTL_SECONDS = 24 * 60 * 60
+DEFAULT_REQUEST_DELAY_SECONDS = 0.25
+DEFAULT_STAGING_PATH = Path(__file__).resolve().parent / "staging" / "kemis-staging.sqlite3"
+DEFAULT_REPORT_PATH = Path(__file__).resolve().parent / "staging" / "kemis-validation-report.md"
+DEFAULT_PRODUCTION_PATH = Path(__file__).resolve().parent / "schools.db"
+
+
+class FetchError(RuntimeError):
+    """A public source request failed after bounded retries."""
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def canonical_json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def response_payload(document: Any) -> Any:
+    """Unwrap the portal's common response envelope without discarding raw data."""
+    if isinstance(document, dict) and "response" in document:
+        return document["response"]
+    return document
+
+
+def get_field(value: Any, *names: str) -> Any:
+    if not isinstance(value, dict):
+        return None
+    for name in names:
+        if name in value:
+            return value[name]
+    return None
+
+
+class PublicJsonClient:
+    """Small stdlib HTTP client with bounded retry, pacing, and SQLite cache."""
+
+    def __init__(
+        self,
+        connection: sqlite3.Connection,
+        *,
+        timeout: int = DEFAULT_TIMEOUT_SECONDS,
+        retries: int = DEFAULT_RETRIES,
+        cache_ttl: int = DEFAULT_CACHE_TTL_SECONDS,
+        delay: float = DEFAULT_REQUEST_DELAY_SECONDS,
+        opener: Callable[..., Any] | None = None,
+        sleeper: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.connection = connection
+        self.timeout = timeout
+        self.retries = retries
+        self.cache_ttl = cache_ttl
+        self.delay = delay
+        self.opener = opener or urllib.request.urlopen
+        self.sleeper = sleeper
+        self._last_request = 0.0
+
+    @staticmethod
+    def make_url(path: str, params: dict[str, Any] | None = None) -> str:
+        encoded = urllib.parse.urlencode(sorted((params or {}).items()))
+        return f"{BASE_URL}{path}" + (f"?{encoded}" if encoded else "")
+
+    def _fetch(self, url: str) -> tuple[int, bytes]:
+        request = urllib.request.Request(
+            url,
+            headers={"Accept": "application/json", "User-Agent": "KenyaSchoolFinder-StagingImporter/1.0"},
+            method="GET",
+        )
+        for attempt in range(self.retries):
+            elapsed = time.monotonic() - self._last_request
+            if elapsed < self.delay:
+                self.sleeper(self.delay - elapsed)
+            self._last_request = time.monotonic()
+            try:
+                with self.opener(request, timeout=self.timeout) as response:
+                    status = getattr(response, "status", 200)
+                    if status < 200 or status >= 300:
+                        raise FetchError(f"HTTP {status}")
+                    return status, response.read()
+            except (urllib.error.URLError, TimeoutError, OSError, FetchError) as exc:
+                if attempt + 1 >= self.retries:
+                    raise FetchError(str(exc)) from exc
+                self.sleeper(min(2**attempt, 8))
+        raise FetchError("request failed")
+
+    def get_json(self, path: str, params: dict[str, Any] | None = None, *, refresh: bool = False) -> tuple[Any, dict[str, Any]]:
+        url = self.make_url(path, params)
+        now = datetime.now(timezone.utc)
+        row = self.connection.execute(
+            "SELECT fetched_at, response_sha256, raw_json FROM source_responses WHERE endpoint = ? ORDER BY fetched_at DESC LIMIT 1",
+            (url,),
+        ).fetchone()
+        if row and not refresh:
+            try:
+                cached_at = datetime.fromisoformat(row[0])
+                age = (now - cached_at).total_seconds()
+                if 0 <= age <= self.cache_ttl:
+                    return json.loads(row[2]), {
+                        "endpoint": url,
+                        "fetched_at": row[0],
+                        "response_sha256": row[1],
+                        "cache_hit": True,
+                    }
+            except (TypeError, ValueError, json.JSONDecodeError):
+                pass
+
+        status, body = self._fetch(url)
+        digest = hashlib.sha256(body).hexdigest()
+        try:
+            document = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise FetchError(f"response was not valid UTF-8 JSON: {exc}") from exc
+        fetched_at = utc_now()
+        self.connection.execute(
+            "INSERT INTO source_responses(endpoint, parameters_json, fetched_at, http_status, response_sha256, importer_version, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (url, canonical_json(params or {}), fetched_at, status, digest, IMPORTER_VERSION, body.decode("utf-8")),
+        )
+        self.connection.commit()
+        return document, {
+            "endpoint": url,
+            "fetched_at": fetched_at,
+            "response_sha256": digest,
+            "cache_hit": False,
+        }
+
+
+def initialize_staging(connection: sqlite3.Connection) -> None:
+    connection.execute("PRAGMA foreign_keys = ON")
+    connection.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS source_responses (
+            id INTEGER PRIMARY KEY,
+            endpoint TEXT NOT NULL,
+            parameters_json TEXT NOT NULL,
+            fetched_at TEXT NOT NULL,
+            http_status INTEGER NOT NULL,
+            response_sha256 TEXT NOT NULL,
+            importer_version TEXT NOT NULL,
+            raw_json TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_source_responses_endpoint ON source_responses(endpoint);
+        CREATE TABLE IF NOT EXISTS staged_locations (
+            portal_location_id TEXT PRIMARY KEY,
+            county_raw TEXT,
+            sub_county_raw TEXT,
+            raw_json TEXT NOT NULL,
+            source_response_id INTEGER REFERENCES source_responses(id)
+        );
+        CREATE TABLE IF NOT EXISTS staged_schools (
+            portal_school_id TEXT PRIMARY KEY,
+            location_id TEXT,
+            institution_name_raw TEXT,
+            institution_code_raw TEXT,
+            knec_code_raw TEXT,
+            county_raw TEXT,
+            sub_county_raw TEXT,
+            region_raw TEXT,
+            institution_type_raw TEXT,
+            cluster_raw TEXT,
+            category_raw TEXT,
+            gender_raw TEXT,
+            accommodation_raw TEXT,
+            disability_type_raw TEXT,
+            directory_json TEXT NOT NULL,
+            profile_json TEXT,
+            profile_status TEXT NOT NULL,
+            directory_response_id INTEGER REFERENCES source_responses(id),
+            profile_response_id INTEGER REFERENCES source_responses(id)
+        );
+        CREATE TABLE IF NOT EXISTS staged_combinations (
+            combination_key TEXT PRIMARY KEY,
+            pathway_raw TEXT,
+            track_raw TEXT,
+            code_raw TEXT,
+            name_raw TEXT,
+            raw_json TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS staged_relationships (
+            portal_school_id TEXT NOT NULL,
+            combination_key TEXT NOT NULL,
+            pathway_raw TEXT,
+            track_raw TEXT,
+            code_raw TEXT,
+            name_raw TEXT,
+            raw_json TEXT NOT NULL,
+            PRIMARY KEY(portal_school_id, combination_key),
+            FOREIGN KEY(portal_school_id) REFERENCES staged_schools(portal_school_id)
+        );
+        CREATE TABLE IF NOT EXISTS fetch_failures (
+            id INTEGER PRIMARY KEY,
+            endpoint TEXT NOT NULL,
+            parameters_json TEXT NOT NULL,
+            failed_at TEXT NOT NULL,
+            error TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS staging_issues (
+            id INTEGER PRIMARY KEY,
+            issue_type TEXT NOT NULL,
+            portal_school_id TEXT,
+            combination_key TEXT,
+            details_json TEXT NOT NULL
+        );
+        """
+    )
+    connection.commit()
+
+
+def _record_failure(connection: sqlite3.Connection, path: str, params: dict[str, Any], error: Exception) -> None:
+    connection.execute(
+        "INSERT INTO fetch_failures(endpoint, parameters_json, failed_at, error) VALUES (?, ?, ?, ?)",
+        (path, canonical_json(params), utc_now(), str(error)),
+    )
+    connection.commit()
+
+
+def _source_response_id(connection: sqlite3.Connection, url: str, digest: str) -> int | None:
+    row = connection.execute(
+        "SELECT id FROM source_responses WHERE endpoint = ? AND response_sha256 = ? ORDER BY id DESC LIMIT 1",
+        (url, digest),
+    ).fetchone()
+    return int(row[0]) if row else None
+
+
+def _extract_list(document: Any, label: str) -> list[dict[str, Any]]:
+    payload = response_payload(document)
+    if isinstance(payload, list):
+        return [item for item in payload if isinstance(item, dict)]
+    raise ValueError(f"{label} response did not contain a list")
+
+
+def _school_id(school: dict[str, Any]) -> str | None:
+    value = get_field(school, "id", "school_id")
+    return str(value) if value is not None and str(value).strip() else None
+
+
+def _combination_entries(profile: Any) -> list[dict[str, Any]]:
+    payload = response_payload(profile)
+    if not isinstance(payload, dict):
+        return []
+    subjects = payload.get("subjects")
+    if not isinstance(subjects, list):
+        return []
+    return [entry for entry in subjects if isinstance(entry, dict)]
+
+
+def fetch_and_stage(
+    connection: sqlite3.Connection,
+    client: PublicJsonClient,
+    *,
+    refresh: bool = False,
+) -> dict[str, int]:
+    # Each execution builds one latest-run stage snapshot. Source responses are
+    # retained separately in source_responses as an immutable request history.
+    connection.executescript(
+        "DELETE FROM staged_relationships; DELETE FROM staged_combinations; "
+        "DELETE FROM staged_schools; DELETE FROM staged_locations; "
+        "DELETE FROM fetch_failures; DELETE FROM staging_issues;"
+    )
+    connection.commit()
+    counts = Counter()
+    try:
+        locations_doc, locations_meta = client.get_json("/api/open/locations", refresh=refresh)
+        locations = _extract_list(locations_doc, "locations")
+    except (FetchError, ValueError) as exc:
+        _record_failure(connection, "/api/open/locations", {}, exc)
+        return {"locations": 0, "schools": 0, "profiles_ok": 0, "profile_failures": 0, "relationships": 0}
+
+    locations_id = _source_response_id(connection, locations_meta["endpoint"], locations_meta["response_sha256"])
+    for location in locations:
+        location_id = get_field(location, "id", "location_id")
+        if location_id is None:
+            counts["locations_missing_id"] += 1
+            continue
+        connection.execute(
+            "INSERT OR REPLACE INTO staged_locations(portal_location_id, county_raw, sub_county_raw, raw_json, source_response_id) VALUES (?, ?, ?, ?, ?)",
+            (str(location_id), get_field(location, "county"), get_field(location, "sub_county"), canonical_json(location), locations_id),
+        )
+        counts["locations"] += 1
+    connection.commit()
+
+    seen_school_ids: set[str] = set()
+    for location in locations:
+        location_id = get_field(location, "id", "location_id")
+        if location_id is None:
+            continue
+        params = {"location_id": location_id}
+        try:
+            schools_doc, schools_meta = client.get_json("/api/open/senior-schools", params, refresh=refresh)
+            schools = _extract_list(schools_doc, f"schools for location {location_id}")
+        except (FetchError, ValueError) as exc:
+            _record_failure(connection, "/api/open/senior-schools", params, exc)
+            counts["school_list_failures"] += 1
+            continue
+        schools_response_id = _source_response_id(connection, schools_meta["endpoint"], schools_meta["response_sha256"])
+        for school in schools:
+            portal_id = _school_id(school)
+            if portal_id is None:
+                counts["schools_missing_id"] += 1
+                continue
+            if portal_id in seen_school_ids:
+                counts["duplicate_directory_ids"] += 1
+                continue
+            seen_school_ids.add(portal_id)
+            connection.execute(
+                """INSERT OR REPLACE INTO staged_schools(
+                    portal_school_id, location_id, institution_name_raw, institution_code_raw, knec_code_raw,
+                    county_raw, sub_county_raw, region_raw, institution_type_raw, cluster_raw, category_raw,
+                    gender_raw, accommodation_raw, disability_type_raw, directory_json, profile_json,
+                    profile_status, directory_response_id, profile_response_id
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, 'pending', ?, NULL)""",
+                (
+                    portal_id,
+                    str(location_id),
+                    get_field(school, "institution_name", "name"),
+                    get_field(school, "institution_code"),
+                    get_field(school, "knec_code"),
+                    get_field(school, "county"),
+                    get_field(school, "sub_county"),
+                    get_field(school, "region"),
+                    get_field(school, "institution_type"),
+                    get_field(school, "cluster"),
+                    get_field(school, "category"),
+                    get_field(school, "gender"),
+                    get_field(school, "accomodation_type", "accommodation_type"),
+                    get_field(school, "disability_type"),
+                    canonical_json(school),
+                    schools_response_id,
+                ),
+            )
+            counts["schools"] += 1
+        connection.commit()
+
+    school_rows = connection.execute(
+        "SELECT portal_school_id FROM staged_schools ORDER BY portal_school_id"
+    ).fetchall()
+    for (portal_id,) in school_rows:
+        params = {"school_id": portal_id}
+        try:
+            profile_doc, profile_meta = client.get_json("/api/open/school-profile", params, refresh=refresh)
+            profile_payload = response_payload(profile_doc)
+            if not isinstance(profile_payload, dict) or not isinstance(profile_payload.get("subjects"), list):
+                raise ValueError("profile response did not contain a subjects list")
+        except (FetchError, ValueError) as exc:
+            _record_failure(connection, "/api/open/school-profile", params, exc)
+            connection.execute("UPDATE staged_schools SET profile_status = 'failed' WHERE portal_school_id = ?", (portal_id,))
+            counts["profile_failures"] += 1
+            connection.commit()
+            continue
+
+        profile_response_id = _source_response_id(connection, profile_meta["endpoint"], profile_meta["response_sha256"])
+        connection.execute(
+            "UPDATE staged_schools SET profile_json = ?, profile_status = 'ok', profile_response_id = ? WHERE portal_school_id = ?",
+            (canonical_json(profile_doc), profile_response_id, portal_id),
+        )
+        counts["profiles_ok"] += 1
+        for entry in _combination_entries(profile_doc):
+            code = get_field(entry, "subject_combination_code", "combination_code")
+            name = get_field(entry, "subject_combination_name", "subject_combination", "combination_name")
+            pathway = get_field(entry, "pathway")
+            track = get_field(entry, "track")
+            # Do not synthesize a missing code/name or pathway/track.
+            identity_value = code if code is not None and str(code).strip() else canonical_json(entry)
+            key = str(identity_value)
+            prior_combo = connection.execute(
+                "SELECT pathway_raw, track_raw, code_raw, name_raw FROM staged_combinations WHERE combination_key = ?",
+                (key,),
+            ).fetchone()
+            current_combo = {"pathway_raw": pathway, "track_raw": track, "code_raw": code, "name_raw": name}
+            if prior_combo and any(
+                prior_combo[field] not in (None, "") and current_combo[field] not in (None, "") and prior_combo[field] != current_combo[field]
+                for field in current_combo
+            ):
+                connection.execute(
+                    "INSERT INTO staging_issues(issue_type, portal_school_id, combination_key, details_json) VALUES (?, ?, ?, ?)",
+                    ("combination_definition_conflict", portal_id, key, canonical_json({"first": dict(prior_combo), "current": current_combo})),
+                )
+            prior_relationship = connection.execute(
+                "SELECT pathway_raw, track_raw, code_raw, name_raw FROM staged_relationships WHERE portal_school_id = ? AND combination_key = ?",
+                (portal_id, key),
+            ).fetchone()
+            if prior_relationship and any(prior_relationship[field] != current_combo[field] for field in current_combo):
+                connection.execute(
+                    "INSERT INTO staging_issues(issue_type, portal_school_id, combination_key, details_json) VALUES (?, ?, ?, ?)",
+                    ("duplicate_relationship_conflict", portal_id, key, canonical_json({"first": dict(prior_relationship), "current": current_combo})),
+                )
+            connection.execute(
+                "INSERT OR IGNORE INTO staged_combinations(combination_key, pathway_raw, track_raw, code_raw, name_raw, raw_json) VALUES (?, ?, ?, ?, ?, ?)",
+                (key, pathway, track, code, name, canonical_json(entry)),
+            )
+            cursor = connection.execute(
+                "INSERT OR IGNORE INTO staged_relationships(portal_school_id, combination_key, pathway_raw, track_raw, code_raw, name_raw, raw_json) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (portal_id, key, pathway, track, code, name, canonical_json(entry)),
+            )
+            if cursor.rowcount:
+                counts["relationships"] += 1
+        connection.commit()
+    return dict(counts)
+
+
+def _readonly_production(path: Path) -> sqlite3.Connection:
+    resolved = path.resolve()
+    uri = f"file:{urllib.parse.quote(str(resolved).replace(chr(92), '/'))}?mode=ro"
+    connection = sqlite3.connect(uri, uri=True)
+    connection.row_factory = sqlite3.Row
+    connection.execute("PRAGMA query_only = ON")
+    return connection
+
+
+def _table_exists(connection: sqlite3.Connection, table: str) -> bool:
+    return connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() is not None
+
+
+def build_validation_report(connection: sqlite3.Connection, production_path: Path, counts: dict[str, int] | None = None) -> str:
+    counts = counts or {}
+    schools = connection.execute("SELECT * FROM staged_schools ORDER BY portal_school_id").fetchall()
+    locations = connection.execute("SELECT county_raw, sub_county_raw FROM staged_locations").fetchall()
+    combinations = connection.execute("SELECT pathway_raw, track_raw, code_raw FROM staged_combinations").fetchall()
+    relationship_total = connection.execute("SELECT COUNT(*) FROM staged_relationships").fetchone()[0]
+    failures = connection.execute("SELECT endpoint, parameters_json, error FROM fetch_failures ORDER BY id").fetchall()
+
+    county_counts = Counter((row["county_raw"] or "[missing]") for row in schools)
+    subcounty_counts = Counter(((row["county_raw"] or "[missing]"), (row["sub_county_raw"] or "[missing]")) for row in schools)
+    path_track_counts = Counter(((row["pathway_raw"] or "[missing]"), (row["track_raw"] or "[missing]")) for row in combinations)
+    missing_fields = Counter()
+    for row in schools:
+        for field in ("institution_name_raw", "institution_code_raw", "knec_code_raw", "county_raw", "sub_county_raw", "region_raw", "institution_type_raw", "cluster_raw", "category_raw", "gender_raw", "accommodation_raw", "disability_type_raw"):
+            if row[field] is None or str(row[field]).strip() == "":
+                missing_fields[field.removesuffix("_raw")] += 1
+
+    duplicates = Counter()
+    for row in schools:
+        name = (row["institution_name_raw"] or "").strip().casefold()
+        county = (row["county_raw"] or "").strip().casefold()
+        if name and county:
+            duplicates[(name, county)] += 1
+    duplicate_groups = [(name, county, count) for (name, county), count in duplicates.items() if count > 1]
+
+    prod = None
+    prod_counts: dict[str, int] = {}
+    exact_school_matches: dict[str, dict[str, Any]] = {}
+    prod_combo_codes: set[str] = set()
+    prod_school_combo_codes: set[tuple[str, str]] = set()
+    if production_path.exists():
+        try:
+            prod = _readonly_production(production_path)
+            for table in ("schools", "subject_combinations", "school_combinations"):
+                if _table_exists(prod, table):
+                    prod_counts[table] = prod.execute(f'SELECT COUNT(*) FROM "{table}"').fetchone()[0]
+            if _table_exists(prod, "schools"):
+                columns = {r["name"] for r in prod.execute("PRAGMA table_info(schools)")}
+                id_column = "school_id" if "school_id" in columns else None
+                if id_column:
+                    exact_school_matches = {str(row["school_id"]): dict(row) for row in prod.execute("SELECT * FROM schools")}
+            government_to_code: dict[str, str] = {}
+            if _table_exists(prod, "subject_combinations"):
+                columns = {r["name"] for r in prod.execute("PRAGMA table_info(subject_combinations)")}
+                code_col = "combination_code" if "combination_code" in columns else None
+                if code_col:
+                    prod_combo_codes = {str(row[0]) for row in prod.execute(f'SELECT "{code_col}" FROM subject_combinations WHERE "{code_col}" IS NOT NULL')}
+                    if "government_id" in columns:
+                        government_to_code = {str(row[0]): str(row[1]) for row in prod.execute(f'SELECT government_id, "{code_col}" FROM subject_combinations WHERE government_id IS NOT NULL AND "{code_col}" IS NOT NULL')}
+            if _table_exists(prod, "school_combinations"):
+                columns = {r["name"] for r in prod.execute("PRAGMA table_info(school_combinations)")}
+                if {"school_id", "government_id"}.issubset(columns):
+                    prod_school_combo_codes = {
+                        (str(row[0]), government_to_code[str(row[1])])
+                        for row in prod.execute("SELECT school_id, government_id FROM school_combinations")
+                        if str(row[1]) in government_to_code
+                    }
+        except sqlite3.Error as exc:
+            prod_counts["read_error"] = str(exc)  # type: ignore[assignment]
+        finally:
+            if prod is not None:
+                prod.close()
+
+    staged_codes = {str(row["code_raw"]) for row in combinations if row["code_raw"] is not None}
+    exact_id_count = sum(1 for row in schools if row["portal_school_id"] in exact_school_matches)
+    unmatched_portal_ids = len(schools) - exact_id_count
+    field_map = {
+        "institution_name_raw": "name", "region_raw": "region", "county_raw": "county",
+        "sub_county_raw": "sub_county", "knec_code_raw": "knec_code", "institution_type_raw": "institution_type",
+        "cluster_raw": "cluster", "category_raw": "category", "disability_type_raw": "disability_type",
+        "accommodation_raw": "accommodation", "gender_raw": "gender",
+    }
+    changed_fields: list[tuple[str, str, Any, Any]] = []
+    for staged in schools:
+        existing = exact_school_matches.get(staged["portal_school_id"])
+        if existing:
+            for raw_field, field in field_map.items():
+                incoming, current = staged[raw_field], existing.get(field)
+                if incoming not in (None, "") and current not in (None, "") and incoming != current:
+                    changed_fields.append((staged["portal_school_id"], field, current, incoming))
+    staged_relationships = {
+        (row["portal_school_id"], str(row["code_raw"]))
+        for row in connection.execute("SELECT portal_school_id, code_raw FROM staged_relationships WHERE code_raw IS NOT NULL")
+        if row["portal_school_id"] in exact_school_matches
+    }
+    new_relationships = staged_relationships - prod_school_combo_codes
+    removed_relationships = prod_school_combo_codes - staged_relationships
+    consistency_issues = connection.execute("SELECT COUNT(*) FROM staging_issues").fetchone()[0]
+
+    lines = [
+        "# KEMIS Staging Import Validation Report",
+        "",
+        f"**Generated:** {utc_now()}  ",
+        f"**Importer version:** `{IMPORTER_VERSION}`  ",
+        f"**Staging database:** `{connection.execute('PRAGMA database_list').fetchone()[2]}`  ",
+        f"**Production database inspected read-only:** `{production_path.resolve()}`",
+        "",
+        "> This report describes staging data only. No production records or schema were changed.",
+        "",
+        "## Fetch totals",
+        "",
+        f"- Locations staged: {counts.get('locations', len(locations))}",
+        f"- Schools staged: {counts.get('schools', len(schools))}",
+        f"- Successful profiles: {counts.get('profiles_ok', sum(1 for row in schools if row['profile_status'] == 'ok'))}",
+        f"- Failed profiles: {counts.get('profile_failures', sum(1 for row in schools if row['profile_status'] == 'failed'))}",
+        f"- Combination definitions: {len(combinations)}",
+        f"- School-combination relationships: {relationship_total}",
+        f"- Recorded fetch failures: {len(failures)}",
+        f"- Missing directory IDs: {counts.get('schools_missing_id', 0)}",
+        f"- Duplicate directory IDs encountered: {counts.get('duplicate_directory_ids', 0)}",
+        "",
+        "## Schools by county",
+        "",
+        "| County (raw) | Schools |",
+        "|---|---:|",
+    ]
+    lines.extend(f"| {county.replace('|', '\\|')} | {count} |" for county, count in sorted(county_counts.items()))
+    lines += ["", "## Schools by county and sub-county", "", "| County (raw) | Sub-county (raw) | Schools |", "|---|---|---:|"]
+    lines.extend(f"| {county.replace('|', '\\|')} | {subcounty.replace('|', '\\|')} | {count} |" for (county, subcounty), count in sorted(subcounty_counts.items()))
+    lines += ["", "## Combinations by pathway and track", "", "| Pathway (raw) | Track (raw) | Distinct combinations |", "|---|---|---:|"]
+    lines.extend(f"| {pathway.replace('|', '\\|')} | {track.replace('|', '\\|')} | {count} |" for (pathway, track), count in sorted(path_track_counts.items()))
+    lines += ["", "## Missing identifiers and fields", "", f"- Schools with missing official portal ID: {counts.get('schools_missing_id', 0)}", f"- Staged schools whose portal ID exactly matches a production `school_id`: {exact_id_count}", f"- Staged portal IDs without an exact production identity match: {unmatched_portal_ids}", "", "| Field | Missing staged schools |", "|---|---:|"]
+    lines.extend(f"| `{field}` | {count} |" for field, count in sorted(missing_fields.items()))
+    lines += ["", "## Duplicate candidates", "", "Candidates are grouped by case-folded name and county for review only. No schools are merged or treated as identical based on names.", "", "| Name (normalized for candidate detection) | County (normalized for candidate detection) | Rows |", "|---|---|---:|"]
+    lines.extend(f"| {name.replace('|', '\\|')} | {county.replace('|', '\\|')} | {count} |" for name, county, count in sorted(duplicate_groups))
+    lines += ["", "## Existing database versus staged data", "", f"- Read-only production counts: `{canonical_json(prod_counts)}`", f"- New combination-code candidates by exact code: {len(staged_codes - prod_combo_codes)}", f"- Production combination codes absent from this staged snapshot: {len(prod_combo_codes - staged_codes)}", f"- Changed non-empty fields across exact portal-ID matches: {len(changed_fields)}", f"- New relationship candidates across exact portal-ID matches: {len(new_relationships)}", f"- Removed relationship candidates across exact portal-ID matches: {len(removed_relationships)}", f"- Profile-derived consistency issues: {consistency_issues}", "- Field differences and relationship candidates are evaluated only for exact official portal ID to production `school_id` matches. This schema has no dedicated KEMIS portal ID field, so name/county matches remain unverified candidates.", "- Counts of removed items are provisional when any directory or profile requests failed.", "- No automatic matching or promotion was performed.", "", "## Incomplete profiles and failures", ""]
+    if changed_fields:
+        lines += ["", "| Portal school ID | Field | Production value | KEMIS value |", "|---|---|---|---|"]
+        lines.extend(f"| `{school_id}` | `{field}` | `{str(old).replace('|', '\\|')}` | `{str(new).replace('|', '\\|')}` |" for school_id, field, old, new in changed_fields[:500])
+    incomplete = [row for row in schools if row["profile_status"] != "ok"]
+    lines.append(f"- Incomplete/failed profile records: {len(incomplete)}")
+    if incomplete:
+        lines += ["", "| Portal school ID | Status |", "|---|---|"]
+        lines.extend(f"| `{row['portal_school_id']}` | {row['profile_status']} |" for row in incomplete[:200])
+    if failures:
+        lines += ["", "| Endpoint | Parameters | Error |", "|---|---|---|"]
+        lines.extend(f"| `{row['endpoint']}` | `{row['parameters_json']}` | {row['error'].replace('|', '\\|')} |" for row in failures[:500])
+    issues = connection.execute("SELECT issue_type, portal_school_id, combination_key, details_json FROM staging_issues ORDER BY issue_type, portal_school_id LIMIT 500").fetchall()
+    lines += ["", "## Relationship consistency and unresolved questions", "", "- Relationships are extracted only from each public school profile's `subjects` list. No pathway, track, code, name, or relationship is inferred when source fields are absent.", f"- Conflicting combination definitions or repeated conflicting relationship rows: {len(issues)} issue records shown (up to 500).", "- Raw directory and profile JSON plus endpoint, parameters, retrieval timestamp, importer version, and SHA-256 digest are retained in `source_responses`.", "- County/sub-county and pathway/track counts use raw source values; missing values are shown explicitly.", "- The source combination-by-track endpoint's `pathway`, `schools`, activation, and timestamp fields are not used to infer profile relationships.", "- The portal has not exposed a documented update date, full track catalogue, or bulk snapshot in the public surfaces inspected.", ""]
+    if issues:
+        lines += ["| Issue | Portal school ID | Combination key | Details |", "|---|---|---|---|"]
+        lines.extend(f"| `{row['issue_type']}` | `{row['portal_school_id'] or ''}` | `{row['combination_key'] or ''}` | `{row['details_json'].replace('|', '\\|')}` |" for row in issues)
+    return "\n".join(lines)
+
+
+def run_import(staging_path: Path, production_path: Path, report_path: Path, *, refresh: bool = False) -> dict[str, int]:
+    staging_path = staging_path.resolve()
+    production_path = production_path.resolve()
+    if staging_path == production_path:
+        raise ValueError("staging database path must not be the production database path")
+    staging_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(staging_path)
+    connection.row_factory = sqlite3.Row
+    try:
+        initialize_staging(connection)
+        client = PublicJsonClient(connection)
+        counts = fetch_and_stage(connection, client, refresh=refresh)
+        report_path.write_text(build_validation_report(connection, production_path, counts), encoding="utf-8")
+        return counts
+    finally:
+        connection.close()
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--staging-db", type=Path, default=DEFAULT_STAGING_PATH)
+    parser.add_argument("--production-db", type=Path, default=DEFAULT_PRODUCTION_PATH)
+    parser.add_argument("--report", type=Path, default=DEFAULT_REPORT_PATH)
+    parser.add_argument("--refresh", action="store_true", help="ignore the 24-hour response cache")
+    args = parser.parse_args(argv)
+    try:
+        counts = run_import(args.staging_db, args.production_db, args.report, refresh=args.refresh)
+    except Exception as exc:
+        print(f"Staging import stopped safely: {exc}", file=sys.stderr)
+        return 1
+    print(f"Staging database: {args.staging_db.resolve()}")
+    print(f"Validation report: {args.report.resolve()}")
+    print(f"Fetch totals: {canonical_json(counts)}")
+    print("Production database was opened read-only and was not modified.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
