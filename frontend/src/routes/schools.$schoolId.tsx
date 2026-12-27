@@ -36,7 +36,9 @@ export const Route = createFileRoute("/schools/$schoolId")({
   component: SchoolDetailsPage,
   errorComponent: ({ error }) => (
     <div className="mx-auto max-w-3xl px-4 py-16">
-      <ErrorState message={error.message} />
+      <ErrorState
+        message={error instanceof Error ? error.message : "Something went wrong while loading this school."}
+      />
     </div>
   ),
   notFoundComponent: () => (
