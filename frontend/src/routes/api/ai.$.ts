@@ -27,7 +27,11 @@ async function proxy({
   }
 
   const path = params._splat ?? "";
-  if (path.split("/").some((part) => part === "." || part === "..")) {
+  if (
+    path.startsWith("/") ||
+    path.includes("\\") ||
+    path.split("/").some((part) => part === "." || part === "..")
+  ) {
     return new Response(JSON.stringify({ detail: "Invalid AI service path." }), {
       status: 400,
       headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
@@ -35,9 +39,20 @@ async function proxy({
   }
 
   const incomingUrl = new URL(request.url);
+  let baseUrl: URL;
   let target: URL;
   try {
-    target = new URL(path, `${base.replace(/\/+$/, "")}/`);
+    baseUrl = new URL(`${base.replace(/\/+$/, "")}/`);
+    if (baseUrl.protocol !== "https:" && baseUrl.protocol !== "http:") {
+      throw new Error("Unsupported AI_AGENT_BASE_URL protocol.");
+    }
+    target = new URL(path, baseUrl);
+    if (target.origin !== baseUrl.origin) {
+      return new Response(JSON.stringify({ detail: "Invalid AI service path." }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
     target.search = incomingUrl.search;
   } catch {
     return new Response(JSON.stringify({ detail: "AI service configuration is invalid." }), {
@@ -58,7 +73,7 @@ async function proxy({
       headers,
       signal: request.signal,
     };
-    if (method !== "GET" && method !== "HEAD") {
+    if (method === "POST") {
       init.body = await request.arrayBuffer();
     }
     const upstream = await fetch(target, init);
