@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { Bot, RotateCcw, Send, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,12 @@ import { MarkdownMessage } from "@/components/Assistant/MarkdownMessage";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/assistant")({
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+    const raw = search["q"];
+    if (typeof raw !== "string") return {};
+    const trimmed = raw.trim().slice(0, 4000);
+    return trimmed ? { q: trimmed } : {};
+  },
   head: () => ({
     meta: [
       { title: "AI School Guide — Kenya School Finder" },
@@ -105,6 +111,8 @@ async function deleteAssistantSession(session: ChatSession | null) {
 }
 
 function AssistantPage() {
+  const { q: initialPrompt } = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState("");
   const [session, setSession] = useState<ChatSession | null>(null);
@@ -112,6 +120,10 @@ function AssistantPage() {
   const [error, setError] = useState("");
   const transcriptRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const autoSentPromptRef = useRef<string | null>(null);
+  const sendMessageRef = useRef<(value?: string, appendUserMessage?: boolean) => Promise<void>>(
+    async () => {},
+  );
 
   useEffect(() => {
     transcriptRef.current?.scrollTo({
@@ -145,6 +157,15 @@ function AssistantPage() {
       inputRef.current?.focus();
     }
   }
+
+  sendMessageRef.current = sendMessage;
+
+  useEffect(() => {
+    if (!initialPrompt || autoSentPromptRef.current === initialPrompt) return;
+    autoSentPromptRef.current = initialPrompt;
+    void navigate({ search: {}, replace: true });
+    void sendMessageRef.current(initialPrompt);
+  }, [initialPrompt, navigate]);
 
   function startNewChat() {
     void deleteAssistantSession(session);

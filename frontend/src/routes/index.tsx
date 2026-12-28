@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef } from "react";
 import { Hero } from "@/components/Hero/Hero";
+import { AssistantDiscovery } from "@/components/Assistant/AssistantDiscovery";
 import { StepProgress } from "@/components/StepProgress/StepProgress";
 import { PathwaySelector } from "@/components/PathwaySelector/PathwaySelector";
 import { TrackSelector } from "@/components/TrackSelector/TrackSelector";
@@ -38,10 +39,26 @@ function HomePage() {
   return (
     <>
       <Hero onStart={scrollToWizard} />
+      <div className="mx-auto w-full max-w-7xl px-4 pt-10 sm:px-6 lg:px-8 lg:pt-12">
+        <AssistantDiscovery />
+      </div>
       <div
         ref={wizardRef}
-        className="mx-auto w-full max-w-7xl scroll-mt-20 px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+        className="mx-auto w-full max-w-7xl scroll-mt-20 px-4 py-10 sm:px-6 lg:px-8 lg:py-14"
       >
+        <div className="mb-5 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+              Or browse step by step
+            </p>
+            <h2 className="mt-1 font-display text-xl font-bold tracking-tight text-foreground sm:text-2xl">
+              Guided pathway finder
+            </h2>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            Filter manually by pathway, track and subject combination.
+          </p>
+        </div>
         <StepProgress />
         <div className="mt-10">
           {step === 1 && <PathwaySelector />}

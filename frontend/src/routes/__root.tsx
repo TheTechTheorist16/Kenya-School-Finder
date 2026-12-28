@@ -17,6 +17,7 @@ import { AuthProvider } from "@/context/AuthContext";
 import { Header } from "@/components/Header/Header";
 import { Footer } from "@/components/Footer/Footer";
 import { CompareBar } from "@/components/CompareBar/CompareBar";
+import { AssistantShortcut } from "@/components/Assistant/AssistantShortcut";
 import { JourneyCelebrations } from "@/components/Journey/Journey";
 import { Toaster } from "@/components/ui/sonner";
 import { Button } from "@/components/ui/button";
@@ -149,6 +150,7 @@ function RootComponent() {
           <Footer />
         </div>
         <CompareBar />
+        <AssistantShortcut />
         <JourneyCelebrations />
         <Toaster />
       </SearchProvider>

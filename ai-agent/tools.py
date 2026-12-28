@@ -10,6 +10,28 @@ from api_client import (
 )
 
 _SAFE_SCHOOL_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+_TRAILING_GENERIC_SCHOOL_SUFFIX_RE = re.compile(
+    r"\s+(?:(?:secondary|high|sec\.?|senior|junior)\s+school|school|secondary|high|sec\.?|sch\.?)\s*$",
+    re.IGNORECASE,
+)
+
+
+def _school_name_fallback_queries(raw: str) -> list[str]:
+    """Build safe fallback search queries by stripping trailing generic school words.
+
+    Preserves distinguishing words like 'Boys', 'Girls', and 'Mixed' so gender-specific
+    school names are never broadened incorrectly.
+    """
+    fallbacks: list[str] = []
+    current = raw
+    for _ in range(2):
+        stripped = _TRAILING_GENERIC_SCHOOL_SUFFIX_RE.sub("", current).strip(" ,.-'\"")
+        if not stripped or len(stripped) < 3 or stripped.casefold() == current.casefold():
+            break
+        if stripped.casefold() != raw.casefold() and stripped not in fallbacks:
+            fallbacks.append(stripped)
+        current = stripped
+    return fallbacks
 
 
 def _norm_upper(value: Optional[str]) -> Optional[str]:
@@ -362,11 +384,25 @@ async def _resolve_school_identifier(
             pass
 
     candidates = await client.get("/school-search", params={"q": raw})
+    matched_query = raw
     if not isinstance(candidates, list) or not candidates:
+        candidates = []
+        for fallback_query in _school_name_fallback_queries(raw):
+            fb_candidates = await client.get("/school-search", params={"q": fallback_query})
+            if isinstance(fb_candidates, list) and fb_candidates:
+                candidates = fb_candidates
+                matched_query = fallback_query
+                break
+
+    if not candidates:
         return None, None, f"No school found matching '{raw}'."
 
     norm_raw = raw.upper()
-    exact = [c for c in candidates if (_norm_upper(c.get("name")) or "") == norm_raw]
+    norm_matched = matched_query.upper()
+    exact = [
+        c for c in candidates
+        if (_norm_upper(c.get("name")) or "") in {norm_raw, norm_matched}
+    ]
     if len(exact) == 1:
         encoded_id = urllib.parse.quote(str(exact[0]["school_id"]), safe="")
         details = await client.get(f"/schools/{encoded_id}")
@@ -576,38 +612,44 @@ async def tool_get_school_details(client: SchoolAPIClient, args: dict[str, Any])
             unavailable_fields.append(field)
     unavailable_fields.extend(["school_fees", "kcse_or_placement_cutoffs", "contact_details"])
 
+    school_payload: dict[str, Any] = {
+        "school_id": details.get("school_id"),
+        "name": _norm_clean(details.get("name")),
+        "region": _norm_clean(details.get("region")),
+        "county": _norm_clean(details.get("county")),
+        "sub_county": _norm_clean(details.get("sub_county")),
+        "cluster": _norm_clean(details.get("cluster")),
+        "category": _norm_clean(details.get("category")),
+        "gender": _norm_clean(details.get("gender")),
+        "accommodation": _norm_clean(details.get("accommodation")),
+        "institution_type": _norm_clean(details.get("institution_type")),
+        "disability_type": _norm_clean(details.get("disability_type")),
+        "stats": details.get("stats"),
+        "total_combinations": len(combos),
+        "combinations_offset": combo_offset,
+        "combinations": [
+            {
+                "code": c.get("code"),
+                "name": c.get("name"),
+                "pathway": c.get("pathway"),
+                "track": c.get("track"),
+                "cluster": _norm_clean(c.get("cluster")),
+                "category": _norm_clean(c.get("category")),
+                "gender": _norm_clean(c.get("gender")),
+                "accommodation": _norm_clean(c.get("accommodation")),
+            }
+            for c in combo_page
+        ],
+        "truncated_combinations": max(0, len(combos) - combo_offset - len(combo_page)),
+    }
+    for extra_loc in ("constituency", "ward", "town", "physical_address", "address"):
+        cleaned = _norm_clean(details.get(extra_loc))
+        if cleaned:
+            school_payload[extra_loc] = cleaned
+
     return {
         "ok": True,
-        "school": {
-            "school_id": details.get("school_id"),
-            "name": _norm_clean(details.get("name")),
-            "region": _norm_clean(details.get("region")),
-            "county": _norm_clean(details.get("county")),
-            "sub_county": _norm_clean(details.get("sub_county")),
-            "cluster": _norm_clean(details.get("cluster")),
-            "category": _norm_clean(details.get("category")),
-            "gender": _norm_clean(details.get("gender")),
-            "accommodation": _norm_clean(details.get("accommodation")),
-            "institution_type": _norm_clean(details.get("institution_type")),
-            "disability_type": _norm_clean(details.get("disability_type")),
-            "stats": details.get("stats"),
-            "total_combinations": len(combos),
-            "combinations_offset": combo_offset,
-            "combinations": [
-                {
-                    "code": c.get("code"),
-                    "name": c.get("name"),
-                    "pathway": c.get("pathway"),
-                    "track": c.get("track"),
-                    "cluster": _norm_clean(c.get("cluster")),
-                    "category": _norm_clean(c.get("category")),
-                    "gender": _norm_clean(c.get("gender")),
-                    "accommodation": _norm_clean(c.get("accommodation")),
-                }
-                for c in combo_page
-            ],
-            "truncated_combinations": max(0, len(combos) - combo_offset - len(combo_page)),
-        },
+        "school": school_payload,
         "unavailable_fields": unavailable_fields,
     }
 

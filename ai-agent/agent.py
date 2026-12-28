@@ -104,9 +104,10 @@ STRICT GROUNDING RULES:
 13. Do not call get_filter_options after a school search unless the user asks which filters are available.
 14. If a school-data tool fails, say the lookup could not be completed. Do not substitute generic filter lists.
 15. For school combination follow-ups, use get_school_details. Show at most eight combinations at a time unless asked for fewer.
-16. Distinguish numeric zero from missing or unavailable data.
-17. Keep ordinary factual answers to about two or three short sentences, roughly 80 words.
-18. Never claim that a school offers a combination unless the returned records verify it.
+16. For questions about where a specifically named school is located or details about a named school, call get_school_details(school_name=...). Do not treat words like "boys", "girls", or "mixed" inside a school name as search filters. Never invent location details such as sub-county, constituency, ward, town, or physical address if the database does not return them.
+17. Distinguish numeric zero from missing or unavailable data.
+18. Keep ordinary factual answers to about two or three short sentences, roughly 80 words.
+19. Never claim that a school offers a combination unless the returned records verify it.
 """
 
 
@@ -668,11 +669,390 @@ def _format_subject_combinations_result(
     return "\n".join(lines)
 
 
+_NON_NAMED_SCHOOL_SUBJECTS = {
+    "it",
+    "this",
+    "that",
+    "them",
+    "they",
+    "this school",
+    "that school",
+    "a school",
+    "a good school",
+    "the school",
+    "school",
+    "schools",
+    "boys",
+    "girls",
+    "mixed",
+    "boys school",
+    "boys schools",
+    "girls school",
+    "girls schools",
+    "mixed school",
+    "mixed schools",
+    "boarding school",
+    "boarding schools",
+    "day school",
+    "day schools",
+    "stem",
+    "social sciences",
+    "arts",
+    "sports",
+    "arts & sports science",
+    "arts & sports sciences",
+    "arts and sports science",
+    "arts and sports sciences",
+    "pathway",
+    "pathways",
+    "track",
+    "tracks",
+    "kjsea",
+    "cbc",
+    "career",
+    "careers",
+    "subject combination",
+    "subject combinations",
+    "combinations",
+    "combination",
+    "seniorschool",
+    "senior school",
+    "senior schools",
+}
+
+_GENERIC_SCHOOL_FILTER_PHRASE_RE = re.compile(
+    r"^(?:(?:a|an|any|some|the|best|good|top|nearest|closest|public|private|"
+    r"national|extra|county|sub[- ]?county|regular|sne|integrated|"
+    r"boys'?|girls'?|mixed|boarding|day|hybrid|stem)\s+)*schools?$",
+    re.IGNORECASE,
+)
+
+
+def _clean_candidate_school_name(raw: str) -> Optional[str]:
+    cleaned = " ".join(raw.strip(" ?!.,;:'\"“”’").split())
+    if not cleaned or len(cleaned) < 2:
+        return None
+    low = cleaned.casefold().replace("'", "").replace("’", "")
+    if low in _NON_NAMED_SCHOOL_SUBJECTS:
+        return None
+    if _GENERIC_SCHOOL_FILTER_PHRASE_RE.match(cleaned):
+        return None
+    if re.search(r"\bschools\b", cleaned, re.IGNORECASE):
+        return None
+    if re.match(r"^(?:my|your|our|their|his|her|this|that|these|those|which|what|any|some|a|an)\b", low):
+        return None
+    return cleaned
+
+
+def _infer_school_location_name(user_message: str) -> Optional[str]:
+    """Detect questions asking for the location of a specifically named school."""
+    patterns = (
+        r"^\s*where\s+is\s+(.+?)(?:\s+located|\s+situated|\s+found)?\s*[?.!]*\s*$",
+        r"^\s*where\s+can\s+(?:i|we|one)\s+find\s+(.+?)\s*[?.!]*\s*$",
+        r"\b(?:location|address|physical\s+address|county|sub[- ]?county|"
+        r"constituency|ward|town)\s+(?:of|for)\s+(.+?)\s*[?.!]*\s*$",
+        r"^\s*which\s+(?:county|sub[- ]?county|constituency|ward|town)\s+is\s+(.+?)\s+(?:in|located(?:\s+in)?)\s*[?.!]*\s*$",
+        r"^\s*what\s+(?:county|sub[- ]?county|constituency|ward|town)\s+is\s+(.+?)\s+(?:in|located(?:\s+in)?)\s*[?.!]*\s*$",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, user_message, re.IGNORECASE)
+        if not match:
+            continue
+        candidate = _clean_candidate_school_name(match.group(1))
+        if candidate:
+            return candidate
+    return None
+
+
+def _infer_school_overview_name(user_message: str) -> Optional[str]:
+    """Detect requests asking for information/details about a specifically named school."""
+    patterns = (
+        r"^\s*(?:tell\s+me\s+(?:more\s+)?about|what\s+can\s+you\s+tell\s+me\s+about|"
+        r"what\s+do\s+you\s+know\s+about|give\s+me\s+(?:info|information|details)\s+(?:about|on|for)|"
+        r"info(?:rmation)?\s+(?:about|on|for)|details\s+(?:about|on|for|of)|"
+        r"profile\s+(?:of|for)|describe)\s+(.+?)\s*[?.!]*\s*$",
+    )
+    for pattern in patterns:
+        match = re.search(pattern, user_message, re.IGNORECASE)
+        if not match:
+            continue
+        candidate = _clean_candidate_school_name(match.group(1))
+        if candidate:
+            return candidate
+    return None
+
+
+def _is_school_comparison_request(user_message: str) -> bool:
+    return bool(
+        re.search(
+            r"\b(?:compare|comparison\s+of|comparison\s+between|versus|vs\.?|difference\s+between)\b",
+            user_message,
+            re.IGNORECASE,
+        )
+    )
+
+
+def _infer_school_comparison_names(user_message: str) -> Optional[list[str]]:
+    match = re.search(
+        r"\bcompare\s+(.+?)\s+(?:and|with|to|vs\.?|versus)\s+(.+?)\s*[?.!]*\s*$",
+        user_message,
+        re.IGNORECASE,
+    )
+    if not match:
+        match = re.search(
+            r"\bdifference\s+between\s+(.+?)\s+and\s+(.+?)\s*[?.!]*\s*$",
+            user_message,
+            re.IGNORECASE,
+        )
+    if not match:
+        match = re.search(
+            r"^\s*(.+?)\s+(?:vs\.?|versus)\s+(.+?)\s*[?.!]*\s*$",
+            user_message,
+            re.IGNORECASE,
+        )
+    if not match:
+        return None
+    left = _clean_candidate_school_name(match.group(1))
+    right = _clean_candidate_school_name(match.group(2))
+    if not left or not right:
+        return None
+    return [left, right]
+
+
+_LOCATION_FIELD_LABELS = (
+    ("county", "County"),
+    ("sub_county", "Sub-county"),
+    ("region", "Region"),
+    ("constituency", "Constituency"),
+    ("ward", "Ward"),
+    ("town", "Town"),
+    ("physical_address", "Physical address"),
+    ("address", "Address"),
+)
+
+
+def _format_ambiguous_school_result(
+    result: dict[str, Any],
+    requested_name: str,
+) -> Optional[str]:
+    candidates = result.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        return None
+
+    lines = [
+        f"I found multiple schools matching {requested_name}. Which one did you mean?",
+    ]
+    for candidate in candidates[:10]:
+        if not isinstance(candidate, dict):
+            continue
+        name = candidate.get("name")
+        if not isinstance(name, str) or not name.strip():
+            continue
+        meta: list[str] = []
+        county = candidate.get("county")
+        if isinstance(county, str) and county.strip():
+            meta.append(f"{county.strip().title()} County")
+        for key in ("gender", "accommodation", "cluster"):
+            value = candidate.get(key)
+            if isinstance(value, str) and value.strip():
+                meta.append(value.strip().title())
+        suffix = f" ({', '.join(meta)})" if meta else ""
+        lines.append(f"- **{name.strip()}**{suffix}")
+    return "\n".join(lines)
+
+
+def _format_school_not_found_result(requested_name: str) -> str:
+    return (
+        f"I couldn't find a school matching **{requested_name}** in the school database. "
+        "Please check the spelling or include another part of the school's name."
+    )
+
+
+def _format_school_location_result(
+    result: dict[str, Any],
+    requested_name: str,
+) -> Optional[str]:
+    if result.get("ambiguous"):
+        return _format_ambiguous_school_result(result, requested_name)
+
+    school = result.get("school")
+    if not isinstance(school, dict):
+        return None
+
+    name = school.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return None
+
+    present_locations: list[tuple[str, str]] = []
+    for key, label in _LOCATION_FIELD_LABELS:
+        value = school.get(key)
+        if isinstance(value, str) and value.strip():
+            display = value.strip()
+            if key in {"county", "sub_county", "region", "constituency", "ward", "town"}:
+                display = display.title()
+            present_locations.append((label, display))
+
+    if not present_locations:
+        return (
+            f"I found **{name.strip()}** in the school database, "
+            "but no location fields are currently recorded for it."
+        )
+
+    county_value = next(
+        (value for label, value in present_locations if label == "County"),
+        None,
+    )
+    if county_value:
+        lines = [f"**{name.strip()}** is located in **{county_value} County**."]
+    else:
+        lines = [f"Here is the recorded location information for **{name.strip()}**:"]
+
+    extra_locations = [
+        f"- {label}: {value}"
+        for label, value in present_locations
+        if label != "County"
+    ]
+    if extra_locations:
+        lines.extend(extra_locations)
+
+    missing_labels = []
+    present_keys = {
+        key
+        for key, _ in _LOCATION_FIELD_LABELS
+        if isinstance(school.get(key), str) and school.get(key).strip()
+    }
+    for key, label in (
+        ("sub_county", "sub-county"),
+        ("region", "region"),
+        ("constituency", "constituency"),
+        ("ward", "ward"),
+        ("town", "town"),
+        ("physical_address", "physical address"),
+    ):
+        if key not in present_keys and not (key == "physical_address" and "address" in present_keys):
+            missing_labels.append(label)
+
+    if missing_labels:
+        lines.append(
+            "Other location details ("
+            + ", ".join(missing_labels)
+            + ") are not available in the current school database."
+        )
+
+    return "\n".join(lines)
+
+
+def _format_school_overview_result(
+    result: dict[str, Any],
+    requested_name: str,
+) -> Optional[str]:
+    if result.get("ambiguous"):
+        return _format_ambiguous_school_result(result, requested_name)
+
+    school = result.get("school")
+    if not isinstance(school, dict):
+        return None
+
+    name = school.get("name")
+    if not isinstance(name, str) or not name.strip():
+        return None
+
+    lines = [f"**{name.strip()}**"]
+
+    details: list[str] = []
+    for key, label in _LOCATION_FIELD_LABELS:
+        value = school.get(key)
+        if isinstance(value, str) and value.strip():
+            display = value.strip()
+            if key in {"county", "sub_county", "region", "constituency", "ward", "town"}:
+                display = display.title()
+            if key == "county" and not display.lower().endswith(" county"):
+                display += " County"
+            details.append(f"- **{label}:** {display}")
+
+    for key, label in (
+        ("gender", "Gender"),
+        ("accommodation", "Accommodation"),
+        ("cluster", "Cluster"),
+        ("category", "Category"),
+        ("institution_type", "Institution type"),
+        ("disability_type", "Disability type"),
+    ):
+        value = school.get(key)
+        if isinstance(value, str) and value.strip():
+            display = value.strip().upper() if key == "cluster" else value.strip().title()
+            details.append(f"- **{label}:** {display}")
+
+    total_combos = school.get("total_combinations")
+    if isinstance(total_combos, int) and total_combos >= 0:
+        details.append(f"- **Subject combinations recorded:** {total_combos}")
+
+    lines.extend(details)
+
+    stats = school.get("stats")
+    if isinstance(stats, dict):
+        pathway_parts = []
+        if isinstance(stats.get("stem"), int) and stats["stem"] > 0:
+            pathway_parts.append(f"STEM: {stats['stem']}")
+        if isinstance(stats.get("social"), int) and stats["social"] > 0:
+            pathway_parts.append(f"Social Sciences: {stats['social']}")
+        if isinstance(stats.get("arts"), int) and stats["arts"] > 0:
+            pathway_parts.append(f"Arts & Sports Science: {stats['arts']}")
+        if pathway_parts:
+            lines.append("- **Pathway breakdown:** " + " · ".join(pathway_parts))
+
+    if isinstance(total_combos, int) and total_combos > 0:
+        lines.append(
+            "Ask if you'd like to see its subject combinations or compare it with another school."
+        )
+
+    return "\n".join(lines)
+
+
+def _format_compare_schools_result(result: dict[str, Any]) -> Optional[str]:
+    schools = result.get("schools")
+    if not isinstance(schools, list) or len(schools) < 2:
+        return None
+
+    lines = ["Here is the comparison from the school database:"]
+    for school in schools:
+        if not isinstance(school, dict):
+            continue
+        name = school.get("name")
+        if not isinstance(name, str) or not name.strip():
+            continue
+        parts: list[str] = []
+        county = school.get("county")
+        if isinstance(county, str) and county.strip():
+            parts.append(f"{county.strip().title()} County")
+        for key in ("gender", "accommodation", "cluster", "category"):
+            value = school.get(key)
+            if isinstance(value, str) and value.strip():
+                parts.append(value.strip().upper() if key == "cluster" else value.strip().title())
+        total = school.get("total_combinations")
+        if isinstance(total, int) and total >= 0:
+            parts.append(f"{total} combinations")
+        lines.append(f"- **{name.strip()}** — " + " · ".join(parts))
+
+    shared_count = result.get("shared_combination_count")
+    if isinstance(shared_count, int) and shared_count >= 0:
+        lines.append(f"Shared subject combinations: {shared_count}.")
+    return "\n".join(lines)
+
+
 def _infer_school_search_args(
     user_message: str,
     history: list[dict[str, Any]],
 ) -> Optional[dict[str, Any]]:
     """Recover previous search filters and apply follow-up refinements."""
+    if (
+        _infer_school_location_name(user_message)
+        or _infer_school_overview_name(user_message)
+        or _infer_school_details_name(user_message)
+        or _is_school_comparison_request(user_message)
+    ):
+        return None
+
     previous_users = [
         str(message.get("content") or "")
         for message in history
@@ -884,10 +1264,12 @@ class SchoolFinderAgent:
         last_search_result: Optional[dict[str, Any]] = None
         last_school_details_result: Optional[dict[str, Any]] = None
         last_subject_combinations_result: Optional[dict[str, Any]] = None
+        last_compare_result: Optional[dict[str, Any]] = None
 
         subject_combinations_attempted = False
         search_attempt_failed = False
         details_attempt_failed = False
+        compare_attempt_failed = False
 
         last_tool_name: Optional[str] = None
         final_text = ""
@@ -953,6 +1335,12 @@ class SchoolFinderAgent:
                     else:
                         details_attempt_failed = True
 
+                elif tool_name == "compare_schools":
+                    if result.get("ok") is True:
+                        last_compare_result = result
+                    else:
+                        compare_attempt_failed = True
+
                 tools_used.append({
                     "name": tool_name,
                     "arguments": tool_args,
@@ -999,10 +1387,30 @@ class SchoolFinderAgent:
                 "school name or subject combination."
             )
 
-        # Verify school-combination follow-ups.
-        details_name = _infer_school_details_name(user_message)
+        # Verify named-school lookups (location, overview, combinations) and comparisons.
+        location_name = _infer_school_location_name(user_message)
+        overview_name = None if location_name else _infer_school_overview_name(user_message)
+        details_name = (
+            None
+            if (location_name or overview_name)
+            else _infer_school_details_name(user_message)
+        )
+        is_comparison = _is_school_comparison_request(user_message)
+        compare_names = _infer_school_comparison_names(user_message) if is_comparison else None
 
-        if details_name:
+        named_school_intent: Optional[str] = None
+        target_school_name: Optional[str] = None
+        if location_name:
+            named_school_intent = "location"
+            target_school_name = location_name
+        elif overview_name:
+            named_school_intent = "overview"
+            target_school_name = overview_name
+        elif details_name:
+            named_school_intent = "combinations"
+            target_school_name = details_name
+
+        if target_school_name:
             existing_detail_school = (
                 last_school_details_result.get("school")
                 if isinstance(last_school_details_result, dict)
@@ -1017,8 +1425,13 @@ class SchoolFinderAgent:
 
             details_are_for_requested_school = (
                 isinstance(existing_name, str)
-                and existing_name.strip().casefold()
-                == details_name.casefold()
+                and (
+                    existing_name.strip().casefold()
+                    == target_school_name.casefold()
+                    or target_school_name.casefold().startswith(
+                        existing_name.strip().casefold()
+                    )
+                )
             )
 
             already_ambiguous = bool(
@@ -1044,7 +1457,7 @@ class SchoolFinderAgent:
                             isinstance(school, dict)
                             and isinstance(school.get("name"), str)
                             and school["name"].strip().casefold()
-                            == details_name.casefold()
+                            == target_school_name.casefold()
                         ):
                             requested_school_id = school.get("school_id")
                             break
@@ -1056,7 +1469,7 @@ class SchoolFinderAgent:
                     }
                     if requested_school_id
                     else {
-                        "school_name": details_name,
+                        "school_name": target_school_name,
                         "combinations_limit": 40,
                     }
                 )
@@ -1085,10 +1498,40 @@ class SchoolFinderAgent:
                     ),
                 })
 
+        # Ensure comparison requests invoke compare_schools if the model missed it.
+        compare_attempted_by_model = any(
+            item.get("name") == "compare_schools"
+            for item in tools_used
+        )
+        compare_ran_fallback = False
+        if compare_names and not compare_attempted_by_model:
+            compare_args = {"schools": compare_names}
+            compare_result = await execute_tool(
+                "compare_schools",
+                compare_args,
+                self.school_client,
+            )
+            compare_ran_fallback = True
+            last_tool_name = "compare_schools"
+            if compare_result.get("ok") is True:
+                last_compare_result = compare_result
+            else:
+                compare_attempt_failed = True
+            tools_used.append({
+                "name": "compare_schools",
+                "arguments": compare_args,
+                "ok": bool(compare_result.get("ok", False)),
+                "error": (
+                    compare_result.get("error")
+                    if not compare_result.get("ok", False)
+                    else None
+                ),
+            })
+
         # Recover searches and filter-only follow-ups the model may miss.
         inferred_search_args = (
             None
-            if details_name
+            if (target_school_name or is_comparison)
             else _infer_school_search_args(user_message, history)
         )
 
@@ -1134,7 +1577,34 @@ class SchoolFinderAgent:
             })
 
         # Deterministic, database-grounded answer formatting.
-        if details_name and last_school_details_result is not None:
+        if named_school_intent in {"location", "overview"} and target_school_name:
+            if last_school_details_result is not None:
+                formatter = (
+                    _format_school_location_result
+                    if named_school_intent == "location"
+                    else _format_school_overview_result
+                )
+                formatted_named = formatter(
+                    last_school_details_result,
+                    target_school_name,
+                )
+                if formatted_named is not None:
+                    final_text = formatted_named
+            elif details_attempt_failed:
+                detail_errors = [
+                    str(item.get("error") or "")
+                    for item in tools_used
+                    if item.get("name") == "get_school_details" and not item.get("ok")
+                ]
+                if any("no school found" in err.casefold() for err in detail_errors):
+                    final_text = _format_school_not_found_result(target_school_name)
+                else:
+                    final_text = (
+                        f"I couldn't look up **{target_school_name}** in the school database right now. "
+                        "Please try again shortly."
+                    )
+
+        elif details_name and last_school_details_result is not None:
             formatted_details = _format_school_details_result(
                 last_school_details_result
             )
@@ -1142,7 +1612,12 @@ class SchoolFinderAgent:
             if formatted_details is not None:
                 final_text = formatted_details
             elif last_school_details_result.get("ambiguous"):
-                pass
+                ambiguous_text = _format_ambiguous_school_result(
+                    last_school_details_result,
+                    details_name,
+                )
+                if ambiguous_text:
+                    final_text = ambiguous_text
             else:
                 final_text = (
                     f"I couldn't verify subject combinations for "
@@ -1154,6 +1629,23 @@ class SchoolFinderAgent:
                 f"I couldn't verify subject combinations for "
                 f"{details_name} from the school database."
             )
+
+        elif is_comparison and (last_compare_result is not None or compare_attempt_failed):
+            # Preserve the model's comparison prose when compare_schools was called by the model;
+            # format deterministically if we had to run the fallback, and never let search overwrite it.
+            if last_compare_result is None and compare_attempt_failed:
+                compare_errors = [
+                    str(item.get("error") or "")
+                    for item in tools_used
+                    if item.get("name") == "compare_schools" and not item.get("ok")
+                ]
+                final_text = compare_errors[-1] or (
+                    "I couldn't compare those schools from the database right now."
+                )
+            elif compare_ran_fallback and last_compare_result is not None:
+                formatted_compare = _format_compare_schools_result(last_compare_result)
+                if formatted_compare:
+                    final_text = formatted_compare
 
         elif (
             last_tool_name == "get_school_details"
@@ -1170,7 +1662,7 @@ class SchoolFinderAgent:
                 last_subject_combinations_result
             )
 
-        elif last_search_result is not None:
+        elif last_search_result is not None and not is_comparison:
             is_followup = bool(
                 inferred_search_args
                 and not re.search(
@@ -1201,7 +1693,8 @@ class SchoolFinderAgent:
         if (
             kjsea_answer
             and not inferred_search_args
-            and not details_name
+            and not target_school_name
+            and not is_comparison
         ):
             final_text = kjsea_answer
 
