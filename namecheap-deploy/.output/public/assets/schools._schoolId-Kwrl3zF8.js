@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DRF4vMFQ.js";import{n as t}from"./States-ClynbUrm.js";var n=e(),r=({error:e})=>(0,n.jsx)(`div`,{className:`mx-auto max-w-3xl px-4 py-16`,children:(0,n.jsx)(t,{message:e instanceof Error?e.message:`Something went wrong while loading this school.`})});export{r as errorComponent};

@@ -1,0 +1,13 @@
+{
+  "name": "kenya-school-finder-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Kenya School Finder (TanStack Start + Nitro node-server) packaged for Namecheap cPanel Node.js hosting.",
+  "main": "app.cjs",
+  "scripts": {
+    "start": "node app.cjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

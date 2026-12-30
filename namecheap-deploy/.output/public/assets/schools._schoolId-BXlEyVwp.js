@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-DRF4vMFQ.js";import{t}from"./States-ClynbUrm.js";var n=e(),r=()=>(0,n.jsx)(`div`,{className:`mx-auto max-w-3xl px-4 py-16`,children:(0,n.jsx)(t,{title:`School not found`,description:`We couldn't find that school in our records.`})});export{r as notFoundComponent};
